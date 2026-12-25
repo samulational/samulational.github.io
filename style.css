@@ -295,6 +295,10 @@ a:hover {
     color: var(--ink-faint);
 }
 
+.entry-note--mobile-only {
+    display: none;
+}
+
 .entry-links {
     margin-top: 8px;
     display: flex;
@@ -402,5 +406,9 @@ a:hover {
 
     .entry-links--desktop-only {
         display: none;
+    }
+
+    .entry-note--mobile-only {
+        display: block;
     }
 }
