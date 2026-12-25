@@ -771,14 +771,20 @@
     const viewSpec = document.createElement("div");
     viewSpec.className = "jm-subview jm-subview--spec";
     viewSpec.hidden = true;
-    const matchedToolSet = new Set(
+    const backendMatchedSet = Array.isArray(item.matched_offer_tools)
+      ? new Set(item.matched_offer_tools.map((x) => String(x).toLowerCase()))
+      : null;
+    const fallbackMatchedSet = new Set(
       (item.retrieved_bullets || [])
-        .flatMap((b) => b.tools || [])
-        .map((x) => x.toLowerCase())
+        .flatMap((b) => [...(b.tools || []), ...(b.domains || [])])
+        .map((x) => String(x).toLowerCase())
     );
     const toolsHtml = (spec.tools || [])
       .map((tool) => {
-        const matched = matchedToolSet.has(tool.toLowerCase());
+        const key = String(tool).toLowerCase();
+        const matched = backendMatchedSet
+          ? backendMatchedSet.has(key)
+          : fallbackMatchedSet.has(key);
         return `<span class="${matched ? "jm-ok-chip" : "jm-gap-chip"}">${
           matched ? "✓ " : "✕ "
         }${escapeHtml(tool)}</span>`;
