@@ -487,7 +487,7 @@
     const cv = item.tailored_cv;
     const lines = [
       `# ${cv.target_role} — ${item.job_spec.company}`,
-      `**ATS Score:** ${cv.match_score}/100${
+      `**ATS Score:** ${cv.match_score}/100 | **RAG Score:** ${(item.rag_score ?? 0).toFixed(3)}${
         item.offer?.url ? ` | **Posting:** ${item.offer.url}` : ""
       }`,
       "",
@@ -551,7 +551,7 @@
               ? `<span class="jm-board-pill">${escapeHtml(item.offer.source)}</span>`
               : ""
           }
-          <span class="jm-rag-pill">ATS ${score}%</span>
+          <span class="jm-rag-pill">RAG ${(item.rag_score ?? 0).toFixed(3)}</span>
           ${item.llm_model ? `<span class="jm-model-pill">${escapeHtml(item.llm_model)}</span>` : ""}
           ${
             item.offer?.url
