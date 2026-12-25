@@ -487,7 +487,7 @@
     const cv = item.tailored_cv;
     const lines = [
       `# ${cv.target_role} — ${item.job_spec.company}`,
-      `**Match Score:** ${cv.match_score}/100 | **RAG Score:** ${(item.rag_score ?? 0).toFixed(3)}${
+      `**ATS Match Score:** ${cv.match_score}/100 | **RAG Score:** ${(item.rag_score ?? 0).toFixed(3)}${
         item.offer?.url ? ` | **Posting:** ${item.offer.url}` : ""
       }`,
       "",
@@ -566,7 +566,7 @@
             : ""
         }
       </div>
-      <div class="jm-gauge-wrap" title="Overall Match Score">
+      <div class="jm-gauge-wrap" title="Global Corporate ATS Match Score">
         <svg class="jm-gauge" viewBox="0 0 72 72" aria-hidden="true">
           <circle class="jm-gauge__track" cx="36" cy="36" r="30" />
           <circle class="jm-gauge__fill" cx="36" cy="36" r="30" stroke-dasharray="${circumference.toFixed(
@@ -575,7 +575,7 @@
         </svg>
         <div class="jm-gauge__text">
           <strong>${score}</strong>
-          <span>/100</span>
+          <span>ATS</span>
         </div>
       </div>
     `;
