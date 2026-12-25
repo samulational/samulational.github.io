@@ -1,0 +1,223 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Job Offer Matcher — Hybrid RAG & zero-hallucination CV adaptation by Samy Benhoussa.">
+    <title>Job Offer Matcher | Samy Benhoussa</title>
+    <link rel="stylesheet" href="../style.css">
+    <link rel="stylesheet" href="matcher.css?v=1">
+</head>
+
+<body>
+    <div class="shell shell--wide">
+
+        <aside class="sidebar">
+            <div class="identity">
+                <img src="../assets/samy.jpeg" alt="Portrait of Samy Benhoussa" class="avatar">
+                <div>
+                    <a href="../" class="site-name">Samy Benhoussa</a>
+                    <p class="site-role">AI Research Engineer, Ph.D.</p>
+                </div>
+            </div>
+
+            <nav class="nav" aria-label="Primary navigation">
+                <a href="../">About</a>
+                <a href="../work/">Work</a>
+                <a href="../titles/">Titles</a>
+                <a href="../projects/" class="active">Projects</a>
+                <a href="../entrepreneurship/">Entrepreneurship</a>
+                <a href="../research/">Research</a>
+                <a href="../talks/">Talks</a>
+            </nav>
+
+            <div class="sidebar-links">
+                <a href="https://scholar.google.com/citations?hl=fr&user=O49n5N5jRqAC" target="_blank" rel="noopener noreferrer">Google Scholar</a>
+                <a href="https://www.linkedin.com/in/samybenlink/" target="_blank" rel="noopener noreferrer">LinkedIn</a>
+                <a href="https://swingingbottle.com/founder" target="_blank" rel="noopener noreferrer">Swinging Bottle</a>
+                <a href="mailto:samulational@gmail.com">Email</a>
+            </div>
+        </aside>
+
+        <main class="content">
+            <header class="page-header jm-page-header">
+                <div class="jm-header-top">
+                    <p class="kicker">Projects / Hybrid RAG</p>
+                    <div class="jm-header-controls">
+                        <span class="jm-status-pill jm-status-pill--checking" id="apiStatusPill" title="FastAPI Backend Status">
+                            <span class="jm-status-dot"></span>
+                            <span id="apiStatusText" data-jm-i18n="apiChecking">Connecting…</span>
+                        </span>
+                        <div class="jm-lang-toggle" role="group" aria-label="Interface language">
+                            <button type="button" class="jm-lang-btn is-active" data-lang-option="en" aria-pressed="true">EN</button>
+                            <span class="jm-lang-sep" aria-hidden="true">/</span>
+                            <button type="button" class="jm-lang-btn" data-lang-option="fr" aria-pressed="false">FR</button>
+                        </div>
+                    </div>
+                </div>
+                <h1 data-jm-i18n="appTitle">Job Offer Matcher</h1>
+                <p class="lead" data-jm-i18n="appSubtitle">
+                    Paste a job offer URL to extract the posting, match it against the atomic experience catalog via hybrid RAG, and generate a strictly grounded adapted CV.
+                </p>
+                <p class="jm-catalog-meta" id="catalogBar" hidden>
+                    <span id="catalogBarText">254 atomic bullets · 6 experiences</span>
+                </p>
+            </header>
+
+            <!-- Input Control Panel -->
+            <section class="section jm-control-card" aria-label="Job offer URL input">
+                <div class="jm-url-row">
+                    <div class="jm-field jm-field--grow">
+                        <label for="offerUrlInput" data-jm-i18n="offerUrlLabel">Job Offer URL</label>
+                        <input
+                            id="offerUrlInput"
+                            type="url"
+                            class="jm-input"
+                            autocomplete="off"
+                            data-jm-placeholder="offerUrlPlaceholder"
+                            placeholder="https://www.welcometothejungle.com/fr/companies/..."
+                        />
+                    </div>
+                    <button type="button" class="jm-btn jm-btn--primary" id="runBtn">
+                        <span id="runBtnLabel" data-jm-i18n="runUrlBtn">Adapt CV</span>
+                    </button>
+                </div>
+
+                <p class="jm-field-hint" data-jm-i18n="offerUrlHint">
+                    Supports LinkedIn, Indeed, HelloWork, Welcome to the Jungle, and direct company career pages.
+                </p>
+
+                <!-- Advanced RAG & API Settings -->
+                <details class="jm-details" id="advancedDetails">
+                    <summary data-jm-i18n="pipelineParams">Advanced &amp; API Settings</summary>
+                    <div class="jm-details__body">
+                        <div class="jm-grid-2">
+                            <div class="jm-field">
+                                <label for="cvLangSelect" data-jm-i18n="cvLangLabel">CV Language</label>
+                                <select id="cvLangSelect" class="jm-input jm-input--sm">
+                                    <option value="fr">Français</option>
+                                    <option value="en">English</option>
+                                </select>
+                            </div>
+                            <div class="jm-field">
+                                <label for="topNInput" data-jm-i18n="topNLabel">Top-N RAG bullets</label>
+                                <input id="topNInput" type="number" min="20" max="50" value="30" class="jm-input jm-input--sm" />
+                            </div>
+                        </div>
+
+                        <label class="jm-checkbox">
+                            <input type="checkbox" id="includeCompCheckbox" checked />
+                            <span data-jm-i18n="includeCompLabel">Include [+] complementary catalog bullets</span>
+                        </label>
+
+                        <hr class="jm-divider" />
+
+                        <div class="jm-grid-2">
+                            <div class="jm-field">
+                                <label for="apiUrlInput" data-jm-i18n="apiUrlLabel">Backend URL</label>
+                                <input
+                                    id="apiUrlInput"
+                                    type="url"
+                                    class="jm-input jm-input--sm"
+                                    placeholder="https://joboffermatcher.onrender.com"
+                                />
+                            </div>
+                            <div class="jm-field">
+                                <label for="apiKeyInput" data-jm-i18n="apiKeyLabel">Optional x-api-key</label>
+                                <div class="jm-input-secret">
+                                    <input
+                                        id="apiKeyInput"
+                                        type="password"
+                                        class="jm-input jm-input--sm"
+                                        autocomplete="off"
+                                        data-jm-placeholder="apiKeyPlaceholder"
+                                        placeholder="Not needed in public mode"
+                                    />
+                                    <button type="button" class="jm-secret-toggle" id="toggleKeyBtn" aria-label="Show or hide API key">
+                                        <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true">
+                                            <path d="M2.5 10s3-5.5 7.5-5.5S17.5 10 17.5 10s-3 5.5-7.5 5.5S2.5 10 2.5 10Z" />
+                                            <circle cx="10" cy="10" r="2.2" />
+                                        </svg>
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="jm-conn-actions">
+                            <button type="button" class="jm-btn jm-btn--secondary jm-btn--sm" id="testConnBtn" data-jm-i18n="testConn">
+                                Test Connection
+                            </button>
+                            <span class="jm-conn-hint" id="connFeedback"></span>
+                        </div>
+                    </div>
+                </details>
+
+                <!-- Progress Card -->
+                <div class="jm-progress" id="progressCard" hidden>
+                    <div class="jm-progress__top">
+                        <span class="jm-progress__stage" id="progressStage">Running pipeline…</span>
+                        <span class="jm-spinner" aria-hidden="true"></span>
+                    </div>
+                    <p class="jm-progress__msg" id="progressMsg"></p>
+                </div>
+
+                <!-- Error Banner -->
+                <div class="jm-alert jm-alert--error" id="errorBanner" hidden></div>
+            </section>
+
+            <!-- Empty State: Minimalist Swiss Index Steps -->
+            <section class="section section--divided" id="emptyState" aria-label="Pipeline overview">
+                <h2 class="section-title" data-jm-i18n="howItWorks">Pipeline</h2>
+                <div class="entry-list">
+                    <article class="entry-row">
+                        <div class="entry-gutter">01</div>
+                        <div class="entry-body">
+                            <h3 data-jm-i18n="step1Title">URL Extraction &amp; JobSpec</h3>
+                            <p class="entry-desc" data-jm-i18n="step1Desc">
+                                Extracts the job posting via Apify (with dedicated LinkedIn &amp; Indeed actors and HTML/JSON-LD fallback), strips sidebars, and isolates must-have skills, tools, responsibilities, education signals, and exact ATS wording.
+                            </p>
+                        </div>
+                    </article>
+
+                    <article class="entry-row">
+                        <div class="entry-gutter">02</div>
+                        <div class="entry-body">
+                            <h3 data-jm-i18n="step2Title">Hybrid RAG Retrieval</h3>
+                            <p class="entry-desc" data-jm-i18n="step2Desc">
+                                Retrieves the top atomic experience bullets using multi-query cosine similarity combined with an exact tool overlap bonus, ensuring coverage across all core roles.
+                            </p>
+                        </div>
+                    </article>
+
+                    <article class="entry-row">
+                        <div class="entry-gutter">03</div>
+                        <div class="entry-body">
+                            <h3 data-jm-i18n="step3Title">Zero-Invention CV &amp; LaTeX PDF</h3>
+                            <p class="entry-desc" data-jm-i18n="step3Desc">
+                                Synthesizes 20 traceable bullets bound to catalog IDs, adapts diplomas and titles based on PhD fit, flags missing skill gaps transparently, and compiles a ready-to-send LaTeX PDF.
+                            </p>
+                        </div>
+                    </article>
+                </div>
+            </section>
+
+            <!-- Results Workspace -->
+            <section class="section jm-results" id="resultsWorkspace" hidden aria-label="Adapted CV result">
+                <div class="jm-cards-stack" id="offersCardsContainer"></div>
+            </section>
+
+            <footer class="footer">
+                © 2026 Samy Benhoussa
+            </footer>
+        </main>
+
+    </div>
+
+    <!-- Toast notification -->
+    <div class="jm-toast" id="toast" role="status" aria-live="polite" hidden></div>
+
+    <script src="matcher.js?v=1"></script>
+</body>
+
+</html>
