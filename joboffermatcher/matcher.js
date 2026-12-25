@@ -487,7 +487,7 @@
     const cv = item.tailored_cv;
     const lines = [
       `# ${cv.target_role} — ${item.job_spec.company}`,
-      `**Overall RAG Score:** ${cv.match_score}/100 (${(item.rag_score ?? 0).toFixed(3)})${
+      `**ATS Score:** ${cv.match_score}/100${
         item.offer?.url ? ` | **Posting:** ${item.offer.url}` : ""
       }`,
       "",
@@ -530,10 +530,7 @@
   function buildOfferCardElement(item, idx) {
     const cv = item.tailored_cv;
     const spec = item.job_spec;
-    const score =
-      typeof item.rag_score === "number"
-        ? Math.max(0, Math.min(100, Math.round(item.rag_score * 100)))
-        : cv.match_score ?? 0;
+    const score = cv.match_score ?? 0;
     const circumference = 2 * Math.PI * 30;
     const offset = circumference * (1 - Math.max(0, Math.min(100, score)) / 100);
     const cardId = `offer-card-${idx}`;
@@ -554,7 +551,7 @@
               ? `<span class="jm-board-pill">${escapeHtml(item.offer.source)}</span>`
               : ""
           }
-          <span class="jm-rag-pill">RAG ${(item.rag_score ?? 0).toFixed(3)}</span>
+          <span class="jm-rag-pill">ATS ${score}%</span>
           ${item.llm_model ? `<span class="jm-model-pill">${escapeHtml(item.llm_model)}</span>` : ""}
           ${
             item.offer?.url
@@ -569,7 +566,7 @@
             : ""
         }
       </div>
-      <div class="jm-gauge-wrap" title="Overall RAG Score">
+      <div class="jm-gauge-wrap" title="Realistic ATS Score">
         <svg class="jm-gauge" viewBox="0 0 72 72" aria-hidden="true">
           <circle class="jm-gauge__track" cx="36" cy="36" r="30" />
           <circle class="jm-gauge__fill" cx="36" cy="36" r="30" stroke-dasharray="${circumference.toFixed(
@@ -578,7 +575,7 @@
         </svg>
         <div class="jm-gauge__text">
           <strong>${score}</strong>
-          <span>RAG</span>
+          <span>ATS</span>
         </div>
       </div>
     `;
