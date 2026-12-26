@@ -96,8 +96,9 @@
                             <div class="jm-field">
                                 <label for="cvLangSelect" data-jm-i18n="cvLangLabel">CV Language</label>
                                 <select id="cvLangSelect" class="jm-input jm-input--sm">
-                                    <option value="fr">Français</option>
+                                    <option value="auto" data-jm-i18n="cvLangAuto">Auto (Match job offer)</option>
                                     <option value="en">English</option>
+                                    <option value="fr">Français</option>
                                 </select>
                             </div>
                             <div class="jm-field">
@@ -217,7 +218,7 @@
     <!-- Toast notification -->
     <div class="jm-toast" id="toast" role="status" aria-live="polite" hidden></div>
 
-    <script src="matcher.js?v=6"></script>
+    <script src="matcher.js?v=7"></script>
 </body>
 
 </html>

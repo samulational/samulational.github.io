@@ -8,59 +8,120 @@
   const SESSION_KEY_STORAGE = "jm-x-api-key";
   const LANG_STORAGE_KEY = "jm-lang";
 
-  const EXPERIENCE_META = {
-    exp_abelio_2025: {
-      company: "Abelio",
-      role: "Data Scientist & MLOps",
-      period: "2025 – présent",
+  const EXPERIENCE_META_BY_LANG = {
+    fr: {
+      exp_abelio_2025: {
+        company: "Abelio",
+        role: "Data Scientist & MLOps",
+        period: "2025 – présent",
+      },
+      exp_inrae_2023: {
+        company: "INRAE",
+        role: "Data Scientist",
+        roleWithPhd: "Data Scientist & Chercheur Doctoral",
+        period: "2023 – 2025",
+      },
+      exp_visuary_2022: {
+        company: "Visuary",
+        role: "Data Scientist",
+        period: "2022 – 2023",
+      },
+      exp_ametek_2020: {
+        company: "AMETEK",
+        role: "Ingénieur Logiciel R&D",
+        period: "2020 – 2022",
+      },
+      exp_personal_assistant_2026: {
+        company: "Projet personnel — Assistant IA",
+        role: "AI / LLM Engineer",
+        period: "2026",
+      },
+      exp_personal_mobile_2024: {
+        company: "Projet personnel — App Mobile",
+        role: "Full-Stack & ML Engineer",
+        period: "2024",
+      },
     },
-    exp_inrae_2023: {
-      company: "INRAE",
-      role: "Data Scientist",
-      roleWithPhd: "Data Scientist & Chercheur Doctoral",
-      period: "2023 – 2025",
-    },
-    exp_visuary_2022: {
-      company: "Visuary",
-      role: "Data Scientist",
-      period: "2022 – 2023",
-    },
-    exp_ametek_2020: {
-      company: "AMETEK",
-      role: "Ingénieur Logiciel R&D",
-      period: "2020 – 2022",
-    },
-    exp_personal_assistant_2026: {
-      company: "Projet personnel — Assistant IA",
-      role: "AI / LLM Engineer",
-      period: "2026",
-    },
-    exp_personal_mobile_2024: {
-      company: "Projet personnel — App Mobile",
-      role: "Full-Stack & ML Engineer",
-      period: "2024",
+    en: {
+      exp_abelio_2025: {
+        company: "Abelio",
+        role: "Data Scientist & MLOps",
+        period: "2025 – Present",
+      },
+      exp_inrae_2023: {
+        company: "INRAE",
+        role: "Data Scientist",
+        roleWithPhd: "Data Scientist & Doctoral Researcher",
+        period: "2023 – 2025",
+      },
+      exp_visuary_2022: {
+        company: "Visuary",
+        role: "Data Scientist",
+        period: "2022 – 2023",
+      },
+      exp_ametek_2020: {
+        company: "AMETEK",
+        role: "R&D Software Engineer",
+        period: "2020 – 2022",
+      },
+      exp_personal_assistant_2026: {
+        company: "Personal Project — AI Assistant",
+        role: "AI / LLM Engineer",
+        period: "2026",
+      },
+      exp_personal_mobile_2024: {
+        company: "Personal Project — Mobile App",
+        role: "Full-Stack & ML Engineer",
+        period: "2024",
+      },
     },
   };
 
-  const DIPLOMA_ENTRIES = {
-    phd: {
-      institution: "Clermont INP — École Doctorale des Sciences pour l'Ingénieur",
-      degree: "Doctorat en Informatique : Intelligence Artificielle, IoT, Computer Vision",
-      year: "2026",
-      location: "Clermont-Fd, France",
+  const DIPLOMA_ENTRIES_BY_LANG = {
+    fr: {
+      phd: {
+        institution: "Clermont INP — École Doctorale des Sciences pour l'Ingénieur",
+        degree: "Doctorat en Informatique : Intelligence Artificielle, IoT, Computer Vision",
+        year: "2026",
+        location: "Clermont-Fd, France",
+      },
+      engineering: {
+        institution: "Grenoble INP — ENSIMAG",
+        degree: "Diplôme d'Ingénieur : Génie Logiciel, Modélisation Mathématique, Data Science",
+        year: "2020",
+        location: "Grenoble, France",
+      },
     },
-    engineering: {
-      institution: "Grenoble INP — ENSIMAG",
-      degree: "Diplôme d'Ingénieur : Génie Logiciel, Modélisation Mathématique, Data Science",
-      year: "2020",
-      location: "Grenoble, France",
+    en: {
+      phd: {
+        institution: "Clermont INP — Doctoral School of Engineering Sciences",
+        degree: "Ph.D. in Computer Science: Artificial Intelligence, IoT, Computer Vision",
+        year: "2026",
+        location: "Clermont-Ferrand, France",
+      },
+      engineering: {
+        institution: "Grenoble INP — ENSIMAG",
+        degree: "M.Eng. in Computer Science: Software Engineering, Mathematical Modeling, Data Science",
+        year: "2020",
+        location: "Grenoble, France",
+      },
     },
   };
 
-  function resolveExperienceMeta(expId, includePhd) {
-    const base = EXPERIENCE_META[expId] || { company: expId, role: "", period: "" };
+  function resolveItemCvLang(item) {
+    const raw = (item?.language || item?.tailored_cv?.language || "fr").toLowerCase();
+    return raw === "en" ? "en" : "fr";
+  }
+
+  function resolveExperienceMeta(expId, includePhd, cvLang = "fr") {
+    const table = EXPERIENCE_META_BY_LANG[cvLang === "en" ? "en" : "fr"] || EXPERIENCE_META_BY_LANG.fr;
+    const base = table[expId] || { company: expId, role: "", period: "" };
     const role = includePhd && base.roleWithPhd ? base.roleWithPhd : base.role;
     return { ...base, role };
+  }
+
+  function resolveDiplomaEntries(cvLang = "fr") {
+    return DIPLOMA_ENTRIES_BY_LANG[cvLang === "en" ? "en" : "fr"] || DIPLOMA_ENTRIES_BY_LANG.fr;
   }
 
   // =========================================================================
@@ -84,6 +145,7 @@
         "Supports LinkedIn, Indeed, HelloWork, Welcome to the Jungle, and direct company career pages.",
       pipelineParams: "Advanced & API Settings",
       cvLangLabel: "CV Language",
+      cvLangAuto: "Auto (Match job offer)",
       topNLabel: "Top-N RAG bullets",
       includeCompLabel: "Include [+] complementary catalog bullets",
       runUrlBtn: "Adapt CV",
@@ -148,6 +210,7 @@
         "Compatible LinkedIn, Indeed, HelloWork, Welcome to the Jungle et pages carrières directes.",
       pipelineParams: "Paramètres avancés & API",
       cvLangLabel: "Langue du CV",
+      cvLangAuto: "Auto (Langue de l'offre)",
       topNLabel: "Top-N bullets RAG",
       includeCompLabel: "Inclure les tâches complémentaires [+] du catalogue",
       runUrlBtn: "Adapter le CV",
@@ -202,7 +265,7 @@
   // =========================================================================
   let currentLang = localStorage.getItem(LANG_STORAGE_KEY) === "fr" ? "fr" : "en";
   let currentResponse = null;
-  let catalogBulletsById = {};
+  let catalogBulletsByLang = { fr: {}, en: {} };
 
   function t(key) {
     return (I18N[currentLang] && I18N[currentLang][key]) || I18N.en[key] || key;
@@ -319,15 +382,16 @@
     apiKeyInput.type = apiKeyInput.type === "password" ? "text" : "password";
   });
 
-  async function syncCatalogProvenance() {
+  async function syncCatalogProvenance(lang = "fr") {
+    const normLang = lang === "en" ? "en" : "fr";
     try {
-      const catResp = await fetch(`${getApiBase()}/catalog/summary`, {
+      const catResp = await fetch(`${getApiBase()}/catalog/summary?language=${normLang}`, {
         headers: buildAuthHeaders(),
       });
       if (catResp.ok) {
         const catData = await catResp.json();
         if (catData && catData.bullets_by_id) {
-          catalogBulletsById = catData.bullets_by_id;
+          catalogBulletsByLang[normLang] = catData.bullets_by_id;
         }
         return catData;
       }
@@ -364,7 +428,7 @@
         data.embedding_model ?? "gemini-embedding-2"
       } · ${modelCount} LLMs`;
 
-      const cat = await syncCatalogProvenance();
+      const cat = await syncCatalogProvenance(currentLang);
       if (showFeedback) {
         feedback.textContent = cat
           ? `Connected & synced (${cat.total_bullets} bullets).`
@@ -455,8 +519,9 @@
         throw new Error(body.detail || `API returned HTTP ${resp.status}`);
       }
 
-      if (!Object.keys(catalogBulletsById).length) {
-        await syncCatalogProvenance();
+      const firstLang = resolveItemCvLang((body.results || [])[0]);
+      if (!Object.keys(catalogBulletsByLang[firstLang] || {}).length) {
+        await syncCatalogProvenance(firstLang);
       }
       renderResponse(body);
     } catch (err) {
@@ -479,22 +544,30 @@
   function lookupSourceBullet(bulletId, item) {
     const fromRetrieved = (item.retrieved_bullets || []).find((b) => b.id === bulletId);
     if (fromRetrieved) return fromRetrieved;
-    if (catalogBulletsById[bulletId]) return catalogBulletsById[bulletId];
+    const cvLang = resolveItemCvLang(item);
+    if (catalogBulletsByLang[cvLang]?.[bulletId]) return catalogBulletsByLang[cvLang][bulletId];
+    const otherLang = cvLang === "en" ? "fr" : "en";
+    if (catalogBulletsByLang[otherLang]?.[bulletId]) return catalogBulletsByLang[otherLang][bulletId];
     return null;
   }
 
   function buildMarkdownForOffer(item) {
     const cv = item.tailored_cv;
+    const cvLang = resolveItemCvLang(item);
+    const isEn = cvLang === "en";
+    const diplomas = resolveDiplomaEntries(cvLang);
     const lines = [
       `# ${cv.target_role} — ${item.job_spec.company}`,
-      `**ATS Score:** ${cv.match_score}/100 | **RAG Score:** ${(item.rag_score ?? 0).toFixed(3)}${
-        item.offer?.url ? ` | **Posting:** ${item.offer.url}` : ""
+      `**${isEn ? "ATS Score" : "Score ATS"}:** ${cv.match_score}/100 | **${
+        isEn ? "RAG Score" : "Score RAG"
+      }:** ${(item.rag_score ?? 0).toFixed(3)}${
+        item.offer?.url ? ` | **${isEn ? "Posting" : "Annonce"}:** ${item.offer.url}` : ""
       }`,
       "",
-      "## Summary",
+      isEn ? "## Professional Summary" : "## Résumé de carrière",
       cv.summary,
       "",
-      "## Tailored Experience",
+      isEn ? "## Professional Experience" : "## Expérience professionnelle",
     ];
 
     const grouped = new Map();
@@ -505,23 +578,23 @@
 
     const includePhd = cv.include_phd !== false;
     grouped.forEach((bullets, expId) => {
-      const meta = resolveExperienceMeta(expId, includePhd);
+      const meta = resolveExperienceMeta(expId, includePhd, cvLang);
       lines.push(`\n### ${meta.company}${meta.role ? " — " + meta.role : ""} (${meta.period})`);
       bullets.forEach((b) => {
         lines.push(`- ${b.rewritten_text} _[${b.source_bullet_ids.join(", ")}]_`);
       });
     });
 
-    lines.push("", "## Diplomas");
+    lines.push("", isEn ? "## Education" : "## Diplômes");
     if (includePhd) {
-      lines.push(`- **${DIPLOMA_ENTRIES.phd.institution}** (${DIPLOMA_ENTRIES.phd.year}) — ${DIPLOMA_ENTRIES.phd.degree}`);
+      lines.push(`- **${diplomas.phd.institution}** (${diplomas.phd.year}) — ${diplomas.phd.degree}`);
     }
     lines.push(
-      `- **${DIPLOMA_ENTRIES.engineering.institution}** (${DIPLOMA_ENTRIES.engineering.year}) — ${DIPLOMA_ENTRIES.engineering.degree}`
+      `- **${diplomas.engineering.institution}** (${diplomas.engineering.year}) — ${diplomas.engineering.degree}`
     );
 
     if (cv.missing_gaps && cv.missing_gaps.length) {
-      lines.push("", "## Missing Gaps");
+      lines.push("", isEn ? "## Missing Gaps" : "## Écarts identifiés");
       cv.missing_gaps.forEach((g) => lines.push(`- ${g}`));
     }
     return lines.join("\n");
@@ -530,6 +603,8 @@
   function buildOfferCardElement(item, idx) {
     const cv = item.tailored_cv;
     const spec = item.job_spec;
+    const cvLang = resolveItemCvLang(item);
+    const diplomas = resolveDiplomaEntries(cvLang);
     const score = cv.match_score ?? 0;
     const circumference = 2 * Math.PI * 30;
     const offset = circumference * (1 - Math.max(0, Math.min(100, score)) / 100);
@@ -546,6 +621,7 @@
       <div class="jm-detail-header__info">
         <div class="jm-detail-badges">
           <span class="jm-company-pill">${escapeHtml(spec.company || item.offer.company || "Company")}</span>
+          <span class="jm-board-pill">CV ${escapeHtml(cvLang.toUpperCase())}</span>
           ${
             item.offer?.source && item.offer.source !== "url"
               ? `<span class="jm-board-pill">${escapeHtml(item.offer.source)}</span>`
@@ -640,7 +716,7 @@
 
     const includePhd = cv.include_phd !== false;
     grouped.forEach((bullets, expId) => {
-      const meta = resolveExperienceMeta(expId, includePhd);
+      const meta = resolveExperienceMeta(expId, includePhd, cvLang);
       const groupEl = document.createElement("div");
       groupEl.className = "jm-exp-group";
       groupEl.innerHTML = `
@@ -725,8 +801,8 @@
     const eduSec = document.createElement("section");
     eduSec.className = "jm-cv-education";
     const diplomasToShow = includePhd
-      ? [DIPLOMA_ENTRIES.phd, DIPLOMA_ENTRIES.engineering]
-      : [DIPLOMA_ENTRIES.engineering];
+      ? [diplomas.phd, diplomas.engineering]
+      : [diplomas.engineering];
     const diplomasHtml = diplomasToShow
       .map(
         (d) => `
@@ -920,6 +996,7 @@
           body: JSON.stringify({
             tailored_cv: item.tailored_cv,
             company: item.job_spec?.company || item.offer?.company || "",
+            language: cvLang,
           }),
         });
         if (!resp.ok) {
@@ -954,6 +1031,7 @@
           body: JSON.stringify({
             tailored_cv: item.tailored_cv,
             company: item.job_spec?.company || item.offer?.company || "",
+            language: cvLang,
           }),
         });
         if (!resp.ok) {
