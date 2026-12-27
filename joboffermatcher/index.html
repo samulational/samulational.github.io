@@ -7,7 +7,8 @@
     <meta name="description" content="Job Offer Matcher — Hybrid RAG & zero-hallucination CV adaptation by Samy Benhoussa.">
     <title>Job Offer Matcher | Samy Benhoussa</title>
     <link rel="stylesheet" href="../style.css">
-    <link rel="stylesheet" href="matcher.css?v=1">
+    <link rel="stylesheet" href="../assets/project-auth.css?v=1">
+    <link rel="stylesheet" href="matcher.css?v=2">
 </head>
 
 <body>
@@ -58,15 +59,53 @@
                 </div>
                 <h1 data-jm-i18n="appTitle">Job Offer Matcher</h1>
                 <p class="lead" data-jm-i18n="appSubtitle">
-                    Paste a job offer URL to extract the posting, match it against the atomic experience catalog via hybrid RAG, and generate a strictly grounded adapted CV.
+                    Upload your .txt experience catalog and .tex base CV, paste a job offer URL, and generate a strictly grounded tailored CV via hybrid RAG.
                 </p>
                 <p class="jm-catalog-meta" id="catalogBar" hidden>
-                    <span id="catalogBarText">254 atomic bullets · 6 experiences</span>
+                    <span id="catalogBarText"></span>
                 </p>
             </header>
 
             <!-- Input Control Panel -->
-            <section class="section jm-control-card" aria-label="Job offer URL input">
+            <section class="section jm-control-card" aria-label="Catalog, base CV, and job offer inputs">
+                <!-- User Document Uploads (.txt Catalog + .tex Base CV) -->
+                <div class="jm-uploads-grid">
+                    <!-- 1. .txt Experience Catalog -->
+                    <div class="jm-upload-zone" id="catalogDropzone" tabindex="0" role="region" aria-label="Experience catalog upload">
+                        <input type="file" id="catalogFileInput" accept=".txt,text/plain" hidden />
+                        <div class="jm-upload-zone__head">
+                            <div class="jm-upload-zone__copy">
+                                <span class="jm-upload-zone__label" data-jm-i18n="catalogUploadLabel">Experience Catalog (.txt)</span>
+                                <span class="jm-upload-zone__hint" data-jm-i18n="catalogUploadHint">
+                                    Drop your career experience catalog (.txt, max 2 MB) — non-catalog files are automatically rejected.
+                                </span>
+                            </div>
+                            <button type="button" class="jm-btn jm-btn--secondary jm-btn--sm" id="browseCatalogBtn" data-jm-i18n="chooseTxtBtn">
+                                Upload .txt
+                            </button>
+                        </div>
+                        <div class="jm-upload-status" id="catalogFileStatus" hidden></div>
+                    </div>
+
+                    <!-- 2. .tex Base CV -->
+                    <div class="jm-upload-zone" id="cvDropzone" tabindex="0" role="region" aria-label="Base CV LaTeX upload">
+                        <input type="file" id="cvFileInput" accept=".tex,application/x-tex,text/x-tex" hidden />
+                        <div class="jm-upload-zone__head">
+                            <div class="jm-upload-zone__copy">
+                                <span class="jm-upload-zone__label" data-jm-i18n="cvUploadLabel">Base CV Template (.tex)</span>
+                                <span class="jm-upload-zone__hint" data-jm-i18n="cvUploadHint">
+                                    Drop your LaTeX CV to adapt (.tex, max 1 MB) — non-CV LaTeX files are automatically rejected.
+                                </span>
+                            </div>
+                            <button type="button" class="jm-btn jm-btn--secondary jm-btn--sm" id="browseCvBtn" data-jm-i18n="chooseTexBtn">
+                                Upload .tex
+                            </button>
+                        </div>
+                        <div class="jm-upload-status" id="cvFileStatus" hidden></div>
+                    </div>
+                </div>
+
+                <!-- Job Offer URL Row -->
                 <div class="jm-url-row">
                     <div class="jm-field jm-field--grow">
                         <label for="offerUrlInput" data-jm-i18n="offerUrlLabel">Job Offer URL</label>
@@ -85,7 +124,7 @@
                 </div>
 
                 <p class="jm-field-hint" data-jm-i18n="offerUrlHint">
-                    Supports LinkedIn, Indeed, HelloWork, Welcome to the Jungle, and direct company career pages.
+                    Supports LinkedIn, Indeed, HelloWork, Welcome to the Jungle, and direct company career pages. Files are processed statelessly and never stored on the server.
                 </p>
 
                 <!-- Advanced RAG & API Settings -->
@@ -174,9 +213,9 @@
                     <article class="entry-row">
                         <div class="entry-gutter">01</div>
                         <div class="entry-body">
-                            <h3 data-jm-i18n="step1Title">URL Extraction &amp; JobSpec</h3>
+                            <h3 data-jm-i18n="step1Title">Catalog &amp; Base CV Validation</h3>
                             <p class="entry-desc" data-jm-i18n="step1Desc">
-                                Extracts the job posting via Apify (with dedicated LinkedIn &amp; Indeed actors and HTML/JSON-LD fallback), strips sidebars, and isolates must-have skills, tools, responsibilities, education signals, and exact ATS wording.
+                                Upload your plain-text experience catalog (.txt) and LaTeX base CV (.tex). Both files are strictly verified to ensure they are a genuine career catalog and LaTeX CV before parsing.
                             </p>
                         </div>
                     </article>
@@ -184,9 +223,9 @@
                     <article class="entry-row">
                         <div class="entry-gutter">02</div>
                         <div class="entry-body">
-                            <h3 data-jm-i18n="step2Title">Hybrid RAG Retrieval</h3>
+                            <h3 data-jm-i18n="step2Title">URL Extraction &amp; Hybrid RAG</h3>
                             <p class="entry-desc" data-jm-i18n="step2Desc">
-                                Retrieves the top atomic experience bullets using multi-query cosine similarity combined with an exact tool overlap bonus, ensuring coverage across all core roles.
+                                Extracts the job posting via Apify (with dedicated LinkedIn &amp; Indeed actors and HTML/JSON-LD fallback), isolates JobSpec requirements, and retrieves top atomic bullets via cosine similarity + exact tool overlap.
                             </p>
                         </div>
                     </article>
@@ -196,7 +235,7 @@
                         <div class="entry-body">
                             <h3 data-jm-i18n="step3Title">Zero-Invention CV &amp; LaTeX PDF</h3>
                             <p class="entry-desc" data-jm-i18n="step3Desc">
-                                Synthesizes 20 traceable bullets bound to catalog IDs, adapts diplomas and titles based on PhD fit, flags missing skill gaps transparently, and compiles a ready-to-send LaTeX PDF.
+                                Synthesizes traceable bullets bound to your catalog IDs, injects them into your uploaded .tex CV template, flags real missing skill gaps transparently, and compiles a ready-to-send LaTeX PDF.
                             </p>
                         </div>
                     </article>
@@ -218,7 +257,8 @@
     <!-- Toast notification -->
     <div class="jm-toast" id="toast" role="status" aria-live="polite" hidden></div>
 
-    <script src="matcher.js?v=7"></script>
+    <script src="../assets/project-auth.js?v=2"></script>
+    <script src="matcher.js?v=9"></script>
 </body>
 
 </html>

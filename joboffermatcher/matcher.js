@@ -8,120 +8,54 @@
   const SESSION_KEY_STORAGE = "jm-x-api-key";
   const LANG_STORAGE_KEY = "jm-lang";
 
-  const EXPERIENCE_META_BY_LANG = {
-    fr: {
-      exp_abelio_2025: {
-        company: "Abelio",
-        role: "Data Scientist & MLOps",
-        period: "2025 – présent",
-      },
-      exp_inrae_2023: {
-        company: "INRAE",
-        role: "Data Scientist",
-        roleWithPhd: "Data Scientist & Chercheur Doctoral",
-        period: "2023 – 2025",
-      },
-      exp_visuary_2022: {
-        company: "Visuary",
-        role: "Data Scientist",
-        period: "2022 – 2023",
-      },
-      exp_ametek_2020: {
-        company: "AMETEK",
-        role: "Ingénieur Logiciel R&D",
-        period: "2020 – 2022",
-      },
-      exp_personal_assistant_2026: {
-        company: "Projet personnel — Assistant IA",
-        role: "AI / LLM Engineer",
-        period: "2026",
-      },
-      exp_personal_mobile_2024: {
-        company: "Projet personnel — App Mobile",
-        role: "Full-Stack & ML Engineer",
-        period: "2024",
-      },
-    },
-    en: {
-      exp_abelio_2025: {
-        company: "Abelio",
-        role: "Data Scientist & MLOps",
-        period: "2025 – Present",
-      },
-      exp_inrae_2023: {
-        company: "INRAE",
-        role: "Data Scientist",
-        roleWithPhd: "Data Scientist & Doctoral Researcher",
-        period: "2023 – 2025",
-      },
-      exp_visuary_2022: {
-        company: "Visuary",
-        role: "Data Scientist",
-        period: "2022 – 2023",
-      },
-      exp_ametek_2020: {
-        company: "AMETEK",
-        role: "R&D Software Engineer",
-        period: "2020 – 2022",
-      },
-      exp_personal_assistant_2026: {
-        company: "Personal Project — AI Assistant",
-        role: "AI / LLM Engineer",
-        period: "2026",
-      },
-      exp_personal_mobile_2024: {
-        company: "Personal Project — Mobile App",
-        role: "Full-Stack & ML Engineer",
-        period: "2024",
-      },
-    },
-  };
-
-  const DIPLOMA_ENTRIES_BY_LANG = {
-    fr: {
-      phd: {
-        institution: "Clermont INP — École Doctorale des Sciences pour l'Ingénieur",
-        degree: "Doctorat en Informatique : Intelligence Artificielle, IoT, Computer Vision",
-        year: "2026",
-        location: "Clermont-Fd, France",
-      },
-      engineering: {
-        institution: "Grenoble INP — ENSIMAG",
-        degree: "Diplôme d'Ingénieur : Génie Logiciel, Modélisation Mathématique, Data Science",
-        year: "2020",
-        location: "Grenoble, France",
-      },
-    },
-    en: {
-      phd: {
-        institution: "Clermont INP — Doctoral School of Engineering Sciences",
-        degree: "Ph.D. in Computer Science: Artificial Intelligence, IoT, Computer Vision",
-        year: "2026",
-        location: "Clermont-Ferrand, France",
-      },
-      engineering: {
-        institution: "Grenoble INP — ENSIMAG",
-        degree: "M.Eng. in Computer Science: Software Engineering, Mathematical Modeling, Data Science",
-        year: "2020",
-        location: "Grenoble, France",
-      },
-    },
-  };
+  const MAX_CATALOG_BYTES = 2 * 1024 * 1024; // 2 MB
+  const MAX_CV_TEX_BYTES = 1 * 1024 * 1024;  // 1 MB
 
   function resolveItemCvLang(item) {
     const raw = (item?.language || item?.tailored_cv?.language || "fr").toLowerCase();
     return raw === "en" ? "en" : "fr";
   }
 
-  function resolveExperienceMeta(expId, includePhd, cvLang = "fr") {
-    const table = EXPERIENCE_META_BY_LANG[cvLang === "en" ? "en" : "fr"] || EXPERIENCE_META_BY_LANG.fr;
-    const base = table[expId] || { company: expId, role: "", period: "" };
-    const role = includePhd && base.roleWithPhd ? base.roleWithPhd : base.role;
-    return { ...base, role };
+  function resolveExperienceMeta(expId, includePhd, item) {
+    const fromBackend = item?.experiences_meta?.[expId];
+    if (fromBackend) {
+      const role = includePhd && fromBackend.role_with_phd ? fromBackend.role_with_phd : fromBackend.role;
+      return {
+        company: fromBackend.company || expId,
+        role: role || "",
+        period: fromBackend.period || "",
+      };
+    }
+    const fromBullet = (item?.retrieved_bullets || []).find((b) => b.experience_id === expId);
+    if (fromBullet) {
+      return {
+        company: fromBullet.company || expId,
+        role: fromBullet.role || "",
+        period: fromBullet.period || "",
+      };
+    }
+    return { company: expId, role: "", period: "" };
   }
 
-  function resolveDiplomaEntries(cvLang = "fr") {
-    return DIPLOMA_ENTRIES_BY_LANG[cvLang === "en" ? "en" : "fr"] || DIPLOMA_ENTRIES_BY_LANG.fr;
+  function slugifyPart(str, maxLen = 28) {
+    return String(str || "")
+      .normalize("NFKD")
+      .replace(/[\u0300-\u036f]/g, "")
+      .replace(/[^A-Za-z0-9]+/g, "_")
+      .replace(/^_+|_+$/g, "")
+      .slice(0, maxLen)
+      .replace(/_+$/g, "");
+  }
+
+  function buildFallbackFilename(item, ext, idx) {
+    const name = slugifyPart(item?.candidate_name, 26);
+    const comp = slugifyPart(item?.job_spec?.company || item?.offer?.company, 22);
+    const role = slugifyPart(item?.tailored_cv?.target_role, 30);
+    const parts = [name ? `CV_${name}` : `CV_Tailored`];
+    if (comp) parts.push(comp);
+    if (role) parts.push(role);
+    if (parts.length === 1) parts.push(String(idx + 1));
+    return `${parts.join("_")}.${ext}`;
   }
 
   // =========================================================================
@@ -131,7 +65,7 @@
     en: {
       appTitle: "Job Offer Matcher",
       appSubtitle:
-        "Paste a job offer URL to extract the posting, match it against the atomic experience catalog via hybrid RAG, and generate a strictly grounded adapted CV.",
+        "Upload your .txt experience catalog and .tex base CV, paste a job offer URL, and generate a strictly grounded tailored CV via hybrid RAG.",
       apiChecking: "Connecting…",
       apiOnline: "API Ready",
       apiOffline: "Waking / Offline",
@@ -139,10 +73,32 @@
       apiKeyLabel: "Optional x-api-key",
       apiKeyPlaceholder: "Not needed in public mode",
       testConn: "Test Connection",
+      catalogUploadLabel: "Experience Catalog (.txt)",
+      catalogUploadHint:
+        "Drop your career experience catalog (.txt, max 2 MB) — non-catalog files are automatically rejected.",
+      chooseTxtBtn: "Upload .txt",
+      cvUploadLabel: "Base CV Template (.tex)",
+      cvUploadHint:
+        "Drop your LaTeX CV to adapt (.tex, max 1 MB) — non-CV LaTeX files are automatically rejected.",
+      chooseTexBtn: "Upload .tex",
+      validatingCatalog: "Validating experience catalog…",
+      validatingCv: "Validating LaTeX CV…",
+      pendingServerValidation: "Loaded locally — will be verified by backend on submit.",
+      removeFile: "Remove",
+      missingCatalogErr: "Please upload a valid .txt experience catalog first.",
+      missingCvErr: "Please upload a valid .tex base CV template first.",
+      catalogExtErr: "Experience catalog must be a plain-text .txt file.",
+      cvExtErr: "Base CV must be a LaTeX .tex file.",
+      catalogTexSwappedErr:
+        "This file contains LaTeX code (\\documentclass). Please upload it in the Base CV (.tex) field instead.",
+      cvNotLatexErr:
+        "This .tex file is not a complete LaTeX CV (missing \\documentclass, \\begin{document}, or \\end{document}).",
+      fileTooShortErr: "File is too short to be valid.",
+      fileTooLargeErr: "File exceeds the maximum allowed size.",
       offerUrlLabel: "Job Offer URL",
       offerUrlPlaceholder: "https://www.welcometothejungle.com/fr/companies/...",
       offerUrlHint:
-        "Supports LinkedIn, Indeed, HelloWork, Welcome to the Jungle, and direct company career pages.",
+        "Supports LinkedIn, Indeed, HelloWork, Welcome to the Jungle, and direct company career pages. Files are processed statelessly and never stored on the server.",
       pipelineParams: "Advanced & API Settings",
       cvLangLabel: "CV Language",
       cvLangAuto: "Auto (Match job offer)",
@@ -151,15 +107,15 @@
       runUrlBtn: "Adapt CV",
       runningBtn: "Adapting…",
       howItWorks: "Pipeline",
-      step1Title: "URL Extraction & JobSpec",
+      step1Title: "Catalog & Base CV Validation",
       step1Desc:
-        "Extracts the job posting via Apify (with dedicated LinkedIn & Indeed actors and HTML/JSON-LD fallback), strips sidebars, and isolates must-have skills, tools, responsibilities, education signals, and exact ATS wording.",
-      step2Title: "Hybrid RAG Retrieval",
+        "Upload your plain-text experience catalog (.txt) and LaTeX base CV (.tex). Both files are strictly verified to ensure they are a genuine career catalog and LaTeX CV before parsing.",
+      step2Title: "URL Extraction & Hybrid RAG",
       step2Desc:
-        "Retrieves the top atomic experience bullets using multi-query cosine similarity combined with an exact tool overlap bonus, ensuring coverage across all core roles.",
+        "Extracts the job posting via Apify (with dedicated LinkedIn & Indeed actors and HTML/JSON-LD fallback), isolates JobSpec requirements, and retrieves top atomic bullets via cosine similarity + exact tool overlap.",
       step3Title: "Zero-Invention CV & LaTeX PDF",
       step3Desc:
-        "Synthesizes 20 traceable bullets bound to catalog IDs, adapts diplomas and titles based on PhD fit, flags missing skill gaps transparently, and compiles a ready-to-send LaTeX PDF.",
+        "Synthesizes traceable bullets bound to your catalog IDs, injects them into your uploaded .tex CV template, flags real missing skill gaps transparently, and compiles a ready-to-send LaTeX PDF.",
       viewPosting: "View posting ↗",
       tabTailoredCv: "Adapted CV",
       tabJobSpec: "JobSpec",
@@ -170,33 +126,33 @@
       downloadingPdf: "Compiling PDF…",
       summaryHeading: "Tailored Profile Summary",
       bulletsHeading: "Grounded Experience Bullets",
-      educationHeading: "Adapted Diplomas",
+      educationHeading: "Education",
       phdIncludedBadge: "PhD included",
-      phdOmittedBadge: "Engineering degree only",
+      phdOmittedBadge: "PhD omitted for role fit",
       clickIdHint: "Click any source ID to inspect catalog evidence",
       gapsHeading: "Missing Gaps (Zero-Invention Guardrail)",
       gapsNote:
-        "Required tools or skills absent from catalog.yaml are never fabricated or substituted—they are listed transparently here.",
+        "Required tools or skills absent from your uploaded catalog and CV are never fabricated or substituted—they are listed transparently here.",
       specTools: "Detected Tools (Matched vs Missing)",
       specWording: "Exact Offer Wording (ATS)",
       specSkills: "Must-Have Skills",
       specResp: "Key Responsibilities",
       ragNote:
-        "Top atomic bullets retrieved by multi-query cosine similarity + exact tool overlap bonus (+0.08 per matched tool).",
+        "Top atomic bullets retrieved from your uploaded catalog by multi-query cosine similarity + exact tool overlap bonus (+0.08 per matched tool).",
       noGaps: "No major gaps detected for this offer.",
       copiedToast: "Tailored CV Markdown copied to clipboard.",
       pdfDownloadedToast: "Compiled LaTeX CV PDF downloaded.",
       texDownloadedToast: "LaTeX CV (.tex) downloaded.",
       pdfFailedErr: "Failed to compile CV PDF.",
       invalidUrlErr: "Please enter a valid job offer URL starting with http:// or https://.",
-      stageUrl: "Extracting offer via Apify, running hybrid RAG & tailoring CV…",
+      stageUrl: "Validating files, extracting offer via Apify, running hybrid RAG & tailoring CV…",
       stageHint: "First request after Render sleep may take ~25–50s (cold start + extraction).",
       noResultsMsg: "No adapted CV could be generated from this URL. Please try another posting link.",
     },
     fr: {
       appTitle: "Job Offer Matcher",
       appSubtitle:
-        "Collez l'URL d'une offre d'emploi pour extraire l'annonce, la rapprocher du catalogue d'expériences par RAG hybride et générer un CV adapté sans hallucination.",
+        "Téléversez votre catalogue d'expériences (.txt) et votre CV de base (.tex), collez l'URL d'une offre d'emploi et générez un CV adapté sans hallucination par RAG hybride.",
       apiChecking: "Connexion…",
       apiOnline: "API Prête",
       apiOffline: "Réveil / Hors ligne",
@@ -204,10 +160,32 @@
       apiKeyLabel: "Clé x-api-key (optionnelle)",
       apiKeyPlaceholder: "Non requise en mode public",
       testConn: "Tester la connexion",
+      catalogUploadLabel: "Catalogue d'expériences (.txt)",
+      catalogUploadHint:
+        "Déposez votre catalogue d'expériences (.txt, max 2 Mo) — les fichiers hors catalogue sont automatiquement rejetés.",
+      chooseTxtBtn: "Importer .txt",
+      cvUploadLabel: "CV de base LaTeX (.tex)",
+      cvUploadHint:
+        "Déposez votre CV LaTeX à adapter (.tex, max 1 Mo) — les fichiers LaTeX non-CV sont automatiquement rejetés.",
+      chooseTexBtn: "Importer .tex",
+      validatingCatalog: "Validation du catalogue d'expériences…",
+      validatingCv: "Validation du CV LaTeX…",
+      pendingServerValidation: "Chargé localement — vérifié par le serveur à l'envoi.",
+      removeFile: "Retirer",
+      missingCatalogErr: "Veuillez d'abord importer un catalogue d'expériences (.txt) valide.",
+      missingCvErr: "Veuillez d'abord importer un CV de base LaTeX (.tex) valide.",
+      catalogExtErr: "Le catalogue d'expériences doit être un fichier texte .txt.",
+      cvExtErr: "Le CV de base doit être un fichier LaTeX .tex.",
+      catalogTexSwappedErr:
+        "Ce fichier contient du code LaTeX (\\documentclass). Importez-le plutôt dans le champ CV de base (.tex).",
+      cvNotLatexErr:
+        "Ce fichier .tex n'est pas un CV LaTeX complet (\\documentclass, \\begin{document} ou \\end{document} manquant).",
+      fileTooShortErr: "Le fichier est trop court pour être valide.",
+      fileTooLargeErr: "Le fichier dépasse la taille maximale autorisée.",
       offerUrlLabel: "URL de l'offre d'emploi",
       offerUrlPlaceholder: "https://www.welcometothejungle.com/fr/companies/...",
       offerUrlHint:
-        "Compatible LinkedIn, Indeed, HelloWork, Welcome to the Jungle et pages carrières directes.",
+        "Compatible LinkedIn, Indeed, HelloWork, Welcome to the Jungle et pages carrières directes. Vos fichiers sont traités sans état et jamais stockés sur le serveur.",
       pipelineParams: "Paramètres avancés & API",
       cvLangLabel: "Langue du CV",
       cvLangAuto: "Auto (Langue de l'offre)",
@@ -216,15 +194,15 @@
       runUrlBtn: "Adapter le CV",
       runningBtn: "Adaptation…",
       howItWorks: "Pipeline",
-      step1Title: "Extraction URL & JobSpec",
+      step1Title: "Validation Catalogue & CV de base",
       step1Desc:
-        "Extrait l'annonce via Apify (acteurs dédiés LinkedIn & Indeed + repli HTML/JSON-LD), supprime les offres similaires et extrait compétences, outils, missions, diplômes attendus et wording ATS.",
-      step2Title: "RAG Hybride",
+        "Importez votre catalogue d'expériences (.txt) et votre CV de base LaTeX (.tex). Les deux fichiers sont strictement vérifiés afin de garantir qu'il s'agit bien d'un catalogue et d'un CV.",
+      step2Title: "Extraction URL & RAG Hybride",
       step2Desc:
-        "Sélectionne les bullets atomiques les plus pertinents par similarité cosinus multi-requêtes + bonus outils exacts, en garantissant la couverture de toutes les expériences clés.",
+        "Extrait l'annonce via Apify (acteurs dédiés LinkedIn & Indeed + repli HTML/JSON-LD), isole le JobSpec et sélectionne les meilleurs bullets par similarité cosinus + bonus outils exacts.",
       step3Title: "CV Zéro Invention & PDF LaTeX",
       step3Desc:
-        "Rédige 20 bullets sourcés par ID catalogue, adapte diplômes et titres selon la pertinence du Doctorat, signale les écarts réels et compile un CV PDF LaTeX prêt à envoyer.",
+        "Rédige des bullets sourcés par ID catalogue, les injecte dans votre modèle .tex importé, signale les écarts réels et compile un CV PDF LaTeX prêt à envoyer.",
       viewPosting: "Voir l'annonce ↗",
       tabTailoredCv: "CV Adapté",
       tabJobSpec: "JobSpec",
@@ -235,26 +213,26 @@
       downloadingPdf: "Compilation PDF…",
       summaryHeading: "Résumé de profil adapté",
       bulletsHeading: "Expériences adaptées et sourcées",
-      educationHeading: "Diplômes adaptés",
+      educationHeading: "Formation & Diplômes",
       phdIncludedBadge: "Doctorat inclus",
-      phdOmittedBadge: "Diplôme d'ingénieur uniquement",
+      phdOmittedBadge: "Doctorat masqué selon le poste",
       clickIdHint: "Cliquez sur un ID source pour afficher la preuve catalogue",
       gapsHeading: "Écarts identifiés (Garde-fou zéro invention)",
       gapsNote:
-        "Les outils ou compétences absents de catalog.yaml ne sont jamais inventés ni substitués : ils sont listés ici en toute transparence.",
+        "Les outils ou compétences absents de votre catalogue et CV importés ne sont jamais inventés ni substitués : ils sont listés ici en toute transparence.",
       specTools: "Outils détectés (Présents vs Manquants)",
       specWording: "Wording exact de l'offre (ATS)",
       specSkills: "Compétences indispensables",
       specResp: "Responsabilités clés",
       ragNote:
-        "Meilleurs bullets atomiques remontés par similarité cosinus multi-requêtes + bonus lexical sur les outils exacts (+0.08 par outil).",
+        "Meilleurs bullets atomiques remontés depuis votre catalogue importé par similarité cosinus multi-requêtes + bonus lexical sur les outils exacts (+0.08 par outil).",
       noGaps: "Aucun écart majeur détecté pour cette offre.",
       copiedToast: "CV adapté (Markdown) copié dans le presse-papiers.",
       pdfDownloadedToast: "CV PDF LaTeX compilé et téléchargé.",
       texDownloadedToast: "Source LaTeX (.tex) téléchargée.",
       pdfFailedErr: "Échec de la compilation du CV PDF.",
       invalidUrlErr: "Veuillez saisir une URL d'offre valide commençant par http:// ou https://.",
-      stageUrl: "Extraction de l'offre via Apify, RAG hybride & adaptation du CV…",
+      stageUrl: "Validation des fichiers, extraction de l'offre, RAG hybride & adaptation du CV…",
       stageHint: "La première requête après mise en veille Render peut prendre ~25–50 s.",
       noResultsMsg: "Aucun CV adapté n'a pu être généré depuis cette URL. Essayez un autre lien.",
     },
@@ -265,7 +243,10 @@
   // =========================================================================
   let currentLang = localStorage.getItem(LANG_STORAGE_KEY) === "fr" ? "fr" : "en";
   let currentResponse = null;
-  let catalogBulletsByLang = { fr: {}, en: {} };
+  let selectedCatalogFile = null;
+  let selectedCvFile = null;
+  let catalogState = { status: "idle", message: "", info: null };
+  let cvState = { status: "idle", message: "", info: null };
 
   function t(key) {
     return (I18N[currentLang] && I18N[currentLang][key]) || I18N.en[key] || key;
@@ -324,6 +305,249 @@
   }
 
   // =========================================================================
+  // Upload Dropzones & Strict File Validation (.txt Catalog & .tex Base CV)
+  // =========================================================================
+  const catalogDropzone = document.getElementById("catalogDropzone");
+  const catalogFileInput = document.getElementById("catalogFileInput");
+  const catalogFileStatus = document.getElementById("catalogFileStatus");
+  const cvDropzone = document.getElementById("cvDropzone");
+  const cvFileInput = document.getElementById("cvFileInput");
+  const cvFileStatus = document.getElementById("cvFileStatus");
+
+  function renderUploadStatus(kind) {
+    const isCatalog = kind === "catalog";
+    const zone = isCatalog ? catalogDropzone : cvDropzone;
+    const statusEl = isCatalog ? catalogFileStatus : cvFileStatus;
+    const st = isCatalog ? catalogState : cvState;
+
+    zone.classList.remove("is-valid", "is-invalid");
+    if (st.status === "idle") {
+      statusEl.hidden = true;
+      statusEl.innerHTML = "";
+      return;
+    }
+
+    statusEl.hidden = false;
+    if (st.status === "checking") {
+      statusEl.innerHTML = `
+        <span class="jm-upload-status__msg jm-upload-status__msg--checking">
+          <span class="jm-spinner" aria-hidden="true"></span>
+          <span>${escapeHtml(st.message)}</span>
+        </span>
+      `;
+      return;
+    }
+
+    if (st.status === "valid") {
+      zone.classList.add("is-valid");
+      let summaryText = st.message;
+      if (isCatalog && st.info) {
+        const expCount = st.info.professional_experiences_count || st.info.experiences_count || 0;
+        summaryText = `✓ ${st.info.filename} · ${st.info.total_bullets} bullets · ${expCount} exp.`;
+      } else if (!isCatalog && st.info) {
+        const slots = (st.info.experience_slots || []).length;
+        const namePart = st.info.candidate_name ? ` · ${st.info.candidate_name}` : "";
+        summaryText = `✓ ${st.info.filename}${namePart} · ${slots} slots`;
+      }
+      statusEl.innerHTML = `
+        <span class="jm-upload-status__msg jm-upload-status__msg--ok">${escapeHtml(summaryText)}</span>
+        <button type="button" class="jm-upload-remove" data-clear-file="${kind}">${escapeHtml(t("removeFile"))}</button>
+      `;
+    } else if (st.status === "warn") {
+      zone.classList.add("is-valid");
+      statusEl.innerHTML = `
+        <span class="jm-upload-status__msg jm-upload-status__msg--warn">${escapeHtml(st.message)}</span>
+        <button type="button" class="jm-upload-remove" data-clear-file="${kind}">${escapeHtml(t("removeFile"))}</button>
+      `;
+    } else {
+      zone.classList.add("is-invalid");
+      statusEl.innerHTML = `
+        <span class="jm-upload-status__msg jm-upload-status__msg--err">✕ ${escapeHtml(st.message)}</span>
+      `;
+    }
+
+    const rmBtn = statusEl.querySelector("[data-clear-file]");
+    if (rmBtn) {
+      rmBtn.addEventListener("click", () => clearUploadedFile(kind));
+    }
+  }
+
+  function clearUploadedFile(kind) {
+    if (kind === "catalog") {
+      selectedCatalogFile = null;
+      catalogFileInput.value = "";
+      catalogState = { status: "idle", message: "", info: null };
+    } else {
+      selectedCvFile = null;
+      cvFileInput.value = "";
+      cvState = { status: "idle", message: "", info: null };
+    }
+    renderUploadStatus(kind);
+  }
+
+  async function handleFileSelection(kind, file) {
+    if (!file) return;
+    showError("");
+    const isCatalog = kind === "catalog";
+    const expectedExt = isCatalog ? ".txt" : ".tex";
+    const maxBytes = isCatalog ? MAX_CATALOG_BYTES : MAX_CV_TEX_BYTES;
+
+    const lowerName = (file.name || "").toLowerCase();
+    if (!lowerName.endsWith(expectedExt)) {
+      if (isCatalog) {
+        selectedCatalogFile = null;
+        catalogState = { status: "invalid", message: t("catalogExtErr"), info: null };
+      } else {
+        selectedCvFile = null;
+        cvState = { status: "invalid", message: t("cvExtErr"), info: null };
+      }
+      renderUploadStatus(kind);
+      return;
+    }
+
+    if (file.size > maxBytes) {
+      const stateObj = { status: "invalid", message: t("fileTooLargeErr"), info: null };
+      if (isCatalog) {
+        selectedCatalogFile = null;
+        catalogState = stateObj;
+      } else {
+        selectedCvFile = null;
+        cvState = stateObj;
+      }
+      renderUploadStatus(kind);
+      return;
+    }
+
+    // Fast client-side text sanity check
+    let text = "";
+    try {
+      text = await file.text();
+    } catch {
+      text = "";
+    }
+    if (text.trim().length < 200) {
+      const stateObj = { status: "invalid", message: t("fileTooShortErr"), info: null };
+      if (isCatalog) {
+        selectedCatalogFile = null;
+        catalogState = stateObj;
+      } else {
+        selectedCvFile = null;
+        cvState = stateObj;
+      }
+      renderUploadStatus(kind);
+      return;
+    }
+
+    if (isCatalog && (text.includes("\\documentclass") || (text.includes("\\begin{document}") && text.includes("\\end{document}")))) {
+      selectedCatalogFile = null;
+      catalogState = { status: "invalid", message: t("catalogTexSwappedErr"), info: null };
+      renderUploadStatus(kind);
+      return;
+    }
+
+    if (!isCatalog && (!text.includes("\\documentclass") || !text.includes("\\begin{document}") || !text.includes("\\end{document}"))) {
+      selectedCvFile = null;
+      cvState = { status: "invalid", message: t("cvNotLatexErr"), info: null };
+      renderUploadStatus(kind);
+      return;
+    }
+
+    // Validate strictly against backend /files/validate
+    if (isCatalog) {
+      selectedCatalogFile = file;
+      catalogState = { status: "checking", message: t("validatingCatalog"), info: null };
+    } else {
+      selectedCvFile = file;
+      cvState = { status: "checking", message: t("validatingCv"), info: null };
+    }
+    renderUploadStatus(kind);
+
+    try {
+      const formData = new FormData();
+      formData.append(isCatalog ? "catalog_file" : "cv_file", file);
+      const ctrl = new AbortController();
+      const timeout = setTimeout(() => ctrl.abort(), 25000);
+      const resp = await fetch(`${getApiBase()}/files/validate`, {
+        method: "POST",
+        headers: buildAuthHeaders(),
+        body: formData,
+        signal: ctrl.signal,
+      });
+      clearTimeout(timeout);
+      const body = await resp.json().catch(() => ({}));
+
+      if (!resp.ok) {
+        if (resp.status === 401) {
+          document.getElementById("advancedDetails").open = true;
+        }
+        const detail = body.detail || `Validation failed (HTTP ${resp.status})`;
+        if (isCatalog) {
+          selectedCatalogFile = null;
+          catalogFileInput.value = "";
+          catalogState = { status: "invalid", message: detail, info: null };
+        } else {
+          selectedCvFile = null;
+          cvFileInput.value = "";
+          cvState = { status: "invalid", message: detail, info: null };
+        }
+        renderUploadStatus(kind);
+        return;
+      }
+
+      if (isCatalog) {
+        catalogState = { status: "valid", message: file.name, info: body.catalog };
+      } else {
+        cvState = { status: "valid", message: file.name, info: body.cv };
+      }
+      renderUploadStatus(kind);
+    } catch {
+      // If backend is waking up / unreachable during selection, keep file locally and validate on submit
+      const warnObj = {
+        status: "warn",
+        message: `${file.name} — ${t("pendingServerValidation")}`,
+        info: null,
+      };
+      if (isCatalog) {
+        catalogState = warnObj;
+      } else {
+        cvState = warnObj;
+      }
+      renderUploadStatus(kind);
+    }
+  }
+
+  function wireDropzone(kind, zone, input, browseBtn) {
+    browseBtn.addEventListener("click", () => input.click());
+    input.addEventListener("change", () => {
+      if (input.files && input.files[0]) {
+        handleFileSelection(kind, input.files[0]);
+      }
+    });
+
+    ["dragenter", "dragover"].forEach((evt) => {
+      zone.addEventListener(evt, (e) => {
+        e.preventDefault();
+        e.stopPropagation();
+        zone.classList.add("is-dragover");
+      });
+    });
+    ["dragleave", "drop"].forEach((evt) => {
+      zone.addEventListener(evt, (e) => {
+        e.preventDefault();
+        e.stopPropagation();
+        zone.classList.remove("is-dragover");
+      });
+    });
+    zone.addEventListener("drop", (e) => {
+      const file = e.dataTransfer?.files?.[0];
+      if (file) handleFileSelection(kind, file);
+    });
+  }
+
+  wireDropzone("catalog", catalogDropzone, catalogFileInput, document.getElementById("browseCatalogBtn"));
+  wireDropzone("cv", cvDropzone, cvFileInput, document.getElementById("browseCvBtn"));
+
+  // =========================================================================
   // Language Toggle
   // =========================================================================
   function applyLanguage(lang) {
@@ -346,6 +570,8 @@
       btn.setAttribute("aria-pressed", String(active));
     });
 
+    renderUploadStatus("catalog");
+    renderUploadStatus("cv");
     if (currentResponse) renderResponse(currentResponse);
   }
 
@@ -382,25 +608,6 @@
     apiKeyInput.type = apiKeyInput.type === "password" ? "text" : "password";
   });
 
-  async function syncCatalogProvenance(lang = "fr") {
-    const normLang = lang === "en" ? "en" : "fr";
-    try {
-      const catResp = await fetch(`${getApiBase()}/catalog/summary?language=${normLang}`, {
-        headers: buildAuthHeaders(),
-      });
-      if (catResp.ok) {
-        const catData = await catResp.json();
-        if (catData && catData.bullets_by_id) {
-          catalogBulletsByLang[normLang] = catData.bullets_by_id;
-        }
-        return catData;
-      }
-    } catch {
-      // Ignore background sync errors
-    }
-    return null;
-  }
-
   async function checkApiHealth(showFeedback = false) {
     const pill = document.getElementById("apiStatusPill");
     const statusText = document.getElementById("apiStatusText");
@@ -424,15 +631,12 @@
       statusText.textContent = t("apiOnline");
       catalogBar.hidden = false;
       const modelCount = (data.llm_models || []).length || 1;
-      catalogBarText.textContent = `${data.catalog_bullets ?? 254} bullets · ${
+      catalogBarText.textContent = `Stateless upload mode · ${
         data.embedding_model ?? "gemini-embedding-2"
       } · ${modelCount} LLMs`;
 
-      const cat = await syncCatalogProvenance(currentLang);
       if (showFeedback) {
-        feedback.textContent = cat
-          ? `Connected & synced (${cat.total_bullets} bullets).`
-          : "Health OK.";
+        feedback.textContent = "Health OK (stateless upload mode).";
       }
     } catch (err) {
       pill.className = "jm-status-pill jm-status-pill--offline";
@@ -473,6 +677,17 @@
   async function runPipeline() {
     showError("");
 
+    if (!selectedCatalogFile) {
+      showError(t("missingCatalogErr"));
+      catalogDropzone.classList.add("is-invalid");
+      return;
+    }
+    if (!selectedCvFile) {
+      showError(t("missingCvErr"));
+      cvDropzone.classList.add("is-invalid");
+      return;
+    }
+
     const offerUrl = (offerUrlInput.value || "").trim();
     let parsedUrl = null;
     try {
@@ -493,12 +708,13 @@
     );
     const includeComp = document.getElementById("includeCompCheckbox").checked;
 
-    const payload = {
-      url: offerUrl,
-      include_complementary: includeComp,
-      top_n_bullets: topN,
-      language,
-    };
+    const formData = new FormData();
+    formData.append("url", offerUrl);
+    formData.append("catalog_file", selectedCatalogFile);
+    formData.append("cv_file", selectedCvFile);
+    formData.append("include_complementary", String(includeComp));
+    formData.append("top_n_bullets", String(topN));
+    formData.append("language", language);
 
     setLoading(true);
     const ctrl = new AbortController();
@@ -506,8 +722,8 @@
     try {
       const resp = await fetch(`${getApiBase()}/jobs/adapt-url`, {
         method: "POST",
-        headers: buildAuthHeaders({ "Content-Type": "application/json" }),
-        body: JSON.stringify(payload),
+        headers: buildAuthHeaders(),
+        body: formData,
         signal: ctrl.signal,
       });
 
@@ -519,10 +735,6 @@
         throw new Error(body.detail || `API returned HTTP ${resp.status}`);
       }
 
-      const firstLang = resolveItemCvLang((body.results || [])[0]);
-      if (!Object.keys(catalogBulletsByLang[firstLang] || {}).length) {
-        await syncCatalogProvenance(firstLang);
-      }
       renderResponse(body);
     } catch (err) {
       if (err && err.name === "AbortError") {
@@ -542,20 +754,26 @@
   // Rendering Adapted CV Result
   // =========================================================================
   function lookupSourceBullet(bulletId, item) {
-    const fromRetrieved = (item.retrieved_bullets || []).find((b) => b.id === bulletId);
+    if (item?.catalog_bullets_by_id?.[bulletId]) return item.catalog_bullets_by_id[bulletId];
+    const fromRetrieved = (item?.retrieved_bullets || []).find((b) => b.id === bulletId);
     if (fromRetrieved) return fromRetrieved;
-    const cvLang = resolveItemCvLang(item);
-    if (catalogBulletsByLang[cvLang]?.[bulletId]) return catalogBulletsByLang[cvLang][bulletId];
-    const otherLang = cvLang === "en" ? "fr" : "en";
-    if (catalogBulletsByLang[otherLang]?.[bulletId]) return catalogBulletsByLang[otherLang][bulletId];
     return null;
+  }
+
+  function getDisplayedEducation(item) {
+    const allEdu = Array.isArray(item?.education) ? item.education : [];
+    if (!allEdu.length) return [];
+    const includePhd = item?.tailored_cv?.include_phd !== false;
+    if (item?.has_phd && !includePhd) {
+      return allEdu.filter((d) => !d.is_phd);
+    }
+    return allEdu;
   }
 
   function buildMarkdownForOffer(item) {
     const cv = item.tailored_cv;
     const cvLang = resolveItemCvLang(item);
     const isEn = cvLang === "en";
-    const diplomas = resolveDiplomaEntries(cvLang);
     const lines = [
       `# ${cv.target_role} — ${item.job_spec.company}`,
       `**${isEn ? "ATS Score" : "Score ATS"}:** ${cv.match_score}/100 | **${
@@ -578,20 +796,27 @@
 
     const includePhd = cv.include_phd !== false;
     grouped.forEach((bullets, expId) => {
-      const meta = resolveExperienceMeta(expId, includePhd, cvLang);
-      lines.push(`\n### ${meta.company}${meta.role ? " — " + meta.role : ""} (${meta.period})`);
+      const meta = resolveExperienceMeta(expId, includePhd, item);
+      lines.push(
+        `\n### ${meta.company}${meta.role ? " — " + meta.role : ""}${
+          meta.period ? " (" + meta.period + ")" : ""
+        }`
+      );
       bullets.forEach((b) => {
         lines.push(`- ${b.rewritten_text} _[${b.source_bullet_ids.join(", ")}]_`);
       });
     });
 
-    lines.push("", isEn ? "## Education" : "## Diplômes");
-    if (includePhd) {
-      lines.push(`- **${diplomas.phd.institution}** (${diplomas.phd.year}) — ${diplomas.phd.degree}`);
+    const diplomas = getDisplayedEducation(item);
+    if (diplomas.length) {
+      lines.push("", isEn ? "## Education" : "## Diplômes");
+      diplomas.forEach((d) => {
+        const inst = d.institution || "";
+        const yr = d.year ? ` (${d.year})` : "";
+        const deg = d.degree ? ` — ${d.degree}` : "";
+        lines.push(`- **${inst}**${yr}${deg}`);
+      });
     }
-    lines.push(
-      `- **${diplomas.engineering.institution}** (${diplomas.engineering.year}) — ${diplomas.engineering.degree}`
-    );
 
     if (cv.missing_gaps && cv.missing_gaps.length) {
       lines.push("", isEn ? "## Missing Gaps" : "## Écarts identifiés");
@@ -604,7 +829,6 @@
     const cv = item.tailored_cv;
     const spec = item.job_spec;
     const cvLang = resolveItemCvLang(item);
-    const diplomas = resolveDiplomaEntries(cvLang);
     const score = cv.match_score ?? 0;
     const circumference = 2 * Math.PI * 30;
     const offset = circumference * (1 - Math.max(0, Math.min(100, score)) / 100);
@@ -716,7 +940,7 @@
 
     const includePhd = cv.include_phd !== false;
     grouped.forEach((bullets, expId) => {
-      const meta = resolveExperienceMeta(expId, includePhd, cvLang);
+      const meta = resolveExperienceMeta(expId, includePhd, item);
       const groupEl = document.createElement("div");
       groupEl.className = "jm-exp-group";
       groupEl.innerHTML = `
@@ -797,36 +1021,42 @@
     bulletsSec.appendChild(bulletsList);
     viewCv.appendChild(bulletsSec);
 
-    // Adapted Diplomas / Education
-    const eduSec = document.createElement("section");
-    eduSec.className = "jm-cv-education";
-    const diplomasToShow = includePhd
-      ? [diplomas.phd, diplomas.engineering]
-      : [diplomas.engineering];
-    const diplomasHtml = diplomasToShow
-      .map(
-        (d) => `
-          <div class="jm-edu-item">
-            <div class="jm-edu-item__top">
-              <strong>${escapeHtml(d.institution)}</strong>
-              <span class="jm-exp-group__period">${escapeHtml(d.year)} · ${escapeHtml(d.location)}</span>
+    // Dynamic Education section (from uploaded CV / catalog)
+    const diplomasToShow = getDisplayedEducation(item);
+    if (diplomasToShow.length) {
+      const eduSec = document.createElement("section");
+      eduSec.className = "jm-cv-education";
+      const diplomasHtml = diplomasToShow
+        .map((d) => {
+          const metaRight = [d.year, d.location].filter(Boolean).join(" · ");
+          return `
+            <div class="jm-edu-item">
+              <div class="jm-edu-item__top">
+                <strong>${escapeHtml(d.institution || d.degree || "")}</strong>
+                ${metaRight ? `<span class="jm-exp-group__period">${escapeHtml(metaRight)}</span>` : ""}
+              </div>
+              ${d.institution && d.degree ? `<p class="jm-edu-item__degree">${escapeHtml(d.degree)}</p>` : ""}
             </div>
-            <p class="jm-edu-item__degree">${escapeHtml(d.degree)}</p>
-          </div>
-        `
-      )
-      .join("");
-    eduSec.innerHTML = `
-      <div class="jm-block-header">
-        <h3 class="jm-block-label">${escapeHtml(t("educationHeading"))}</h3>
-        <span class="${includePhd ? "jm-ok-chip" : "jm-rag-pill"}">${escapeHtml(
-          t(includePhd ? "phdIncludedBadge" : "phdOmittedBadge")
-        )}</span>
-      </div>
-      ${cv.phd_rationale ? `<p class="jm-gaps-note">${escapeHtml(cv.phd_rationale)}</p>` : ""}
-      <div class="jm-edu-list">${diplomasHtml}</div>
-    `;
-    viewCv.appendChild(eduSec);
+          `;
+        })
+        .join("");
+
+      const phdBadgeHtml = item.has_phd
+        ? `<span class="${includePhd ? "jm-ok-chip" : "jm-rag-pill"}">${escapeHtml(
+            t(includePhd ? "phdIncludedBadge" : "phdOmittedBadge")
+          )}</span>`
+        : "";
+
+      eduSec.innerHTML = `
+        <div class="jm-block-header">
+          <h3 class="jm-block-label">${escapeHtml(t("educationHeading"))}</h3>
+          ${phdBadgeHtml}
+        </div>
+        ${item.has_phd && cv.phd_rationale ? `<p class="jm-gaps-note">${escapeHtml(cv.phd_rationale)}</p>` : ""}
+        <div class="jm-edu-list">${diplomasHtml}</div>
+      `;
+      viewCv.appendChild(eduSec);
+    }
 
     // Missing Gaps
     const gapsSec = document.createElement("section");
@@ -915,7 +1145,9 @@
             <div class="jm-rag-card__top">
               <div>
                 <span class="jm-rag-card__id">#${rank + 1} · ${escapeHtml(b.id)}</span>
-                <span class="jm-block-hint"> · ${escapeHtml(b.company)} (${escapeHtml(b.period)})</span>
+                <span class="jm-block-hint"> · ${escapeHtml(b.company)}${
+          b.period ? ` (${escapeHtml(b.period)})` : ""
+        }</span>
                 ${b.complementary ? '<span class="jm-comp-badge">[+]</span>' : ""}
               </div>
               <span class="jm-rag-card__score">Score ${(b.score ?? 0).toFixed(3)}</span>
@@ -983,32 +1215,16 @@
 
     toolbar.querySelector('[data-action="download-tex"]').addEventListener("click", async () => {
       showError("");
-      const fallbackName = `CV_Samy_Benhoussa_${idx + 1}.tex`;
+      const fallbackName = buildFallbackFilename(item, "tex", idx);
       if (item.cv_tex) {
-        triggerBlobDownload(new Blob([item.cv_tex], { type: "application/x-tex;charset=utf-8" }), fallbackName);
+        triggerBlobDownload(
+          new Blob([item.cv_tex], { type: "application/x-tex;charset=utf-8" }),
+          fallbackName
+        );
         showToast(t("texDownloadedToast"));
         return;
       }
-      try {
-        const resp = await fetch(`${getApiBase()}/cv/tex`, {
-          method: "POST",
-          headers: buildAuthHeaders({ "Content-Type": "application/json" }),
-          body: JSON.stringify({
-            tailored_cv: item.tailored_cv,
-            company: item.job_spec?.company || item.offer?.company || "",
-            language: cvLang,
-          }),
-        });
-        if (!resp.ok) {
-          const errBody = await resp.json().catch(() => ({}));
-          throw new Error(errBody.detail || `HTTP ${resp.status}`);
-        }
-        const blob = await resp.blob();
-        triggerBlobDownload(blob, extractFilenameFromHeader(resp, fallbackName));
-        showToast(t("texDownloadedToast"));
-      } catch (err) {
-        showError(err.message || t("pdfFailedErr"));
-      }
+      showError(t("pdfFailedErr"));
     });
 
     toolbar.querySelector('[data-action="export-json"]').addEventListener("click", () => {
@@ -1021,6 +1237,10 @@
     const pdfBtn = toolbar.querySelector('[data-action="download-pdf"]');
     pdfBtn.addEventListener("click", async () => {
       showError("");
+      if (!item.cv_tex) {
+        showError(t("pdfFailedErr"));
+        return;
+      }
       const originalText = pdfBtn.textContent;
       pdfBtn.disabled = true;
       pdfBtn.textContent = t("downloadingPdf");
@@ -1029,7 +1249,9 @@
           method: "POST",
           headers: buildAuthHeaders({ "Content-Type": "application/json" }),
           body: JSON.stringify({
-            tailored_cv: item.tailored_cv,
+            cv_tex: item.cv_tex,
+            candidate_name: item.candidate_name || "",
+            target_role: item.tailored_cv?.target_role || "",
             company: item.job_spec?.company || item.offer?.company || "",
             language: cvLang,
           }),
@@ -1039,7 +1261,7 @@
           throw new Error(errBody.detail || `HTTP ${resp.status}`);
         }
         const blob = await resp.blob();
-        const filename = extractFilenameFromHeader(resp, `CV_Samy_Benhoussa_${idx + 1}.pdf`);
+        const filename = extractFilenameFromHeader(resp, buildFallbackFilename(item, "pdf", idx));
         triggerBlobDownload(blob, filename);
         showToast(t("pdfDownloadedToast"));
       } catch (err) {
@@ -1076,4 +1298,13 @@
   // Initialize
   applyLanguage(currentLang);
   checkApiHealth(false);
+  if (window.ProjectAuth) {
+    window.ProjectAuth.init({
+      authBase: "https://dratesammy--joboffermatcher-auth-api.us-east.modal.run",
+      getApiBase,
+      projectName: "Job Offer Matcher",
+      langStorageKey: LANG_STORAGE_KEY,
+      headerControlsSelector: ".jm-header-controls",
+    });
+  }
 })();

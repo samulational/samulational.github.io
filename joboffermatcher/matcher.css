@@ -145,7 +145,130 @@
     padding: 20px 22px;
     display: flex;
     flex-direction: column;
+    gap: 14px;
+}
+
+/* ---------------- File Upload Dropzones ---------------- */
+
+.jm-uploads-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
     gap: 12px;
+}
+
+.jm-upload-zone {
+    border: 1px dashed var(--line);
+    border-radius: 6px;
+    background: var(--bg);
+    padding: 13px 14px;
+    display: flex;
+    flex-direction: column;
+    gap: 9px;
+    transition: border-color 0.15s ease, background-color 0.15s ease;
+}
+
+.jm-upload-zone.is-dragover {
+    border-color: var(--accent);
+    background: var(--jm-accent-soft);
+}
+
+.jm-upload-zone.is-valid {
+    border-style: solid;
+    border-color: var(--jm-accent-border);
+    background: var(--surface);
+}
+
+.jm-upload-zone.is-invalid {
+    border-style: solid;
+    border-color: var(--jm-red-border);
+    background: var(--jm-red-soft);
+}
+
+.jm-upload-zone__head {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 10px;
+}
+
+.jm-upload-zone__copy {
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+    min-width: 0;
+}
+
+.jm-upload-zone__label {
+    font-family: var(--mono);
+    font-size: 0.72rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: var(--ink);
+}
+
+.jm-upload-zone__hint {
+    font-size: 0.77rem;
+    line-height: 1.45;
+    color: var(--ink-faint);
+}
+
+.jm-upload-status {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding-top: 8px;
+    border-top: 1px solid var(--line);
+    font-family: var(--mono);
+    font-size: 0.72rem;
+}
+
+.jm-upload-status[hidden] {
+    display: none;
+}
+
+.jm-upload-status__msg {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    min-width: 0;
+    word-break: break-word;
+    line-height: 1.4;
+}
+
+.jm-upload-status__msg--ok {
+    color: var(--accent);
+}
+
+.jm-upload-status__msg--warn {
+    color: var(--jm-amber);
+}
+
+.jm-upload-status__msg--err {
+    color: var(--jm-red);
+}
+
+.jm-upload-status__msg--checking {
+    color: var(--ink-muted);
+}
+
+.jm-upload-remove {
+    border: 1px solid var(--line);
+    background: var(--bg);
+    color: var(--ink-muted);
+    font-family: var(--mono);
+    font-size: 0.7rem;
+    line-height: 1;
+    padding: 3px 7px;
+    border-radius: 4px;
+    cursor: pointer;
+    flex-shrink: 0;
+}
+
+.jm-upload-remove:hover {
+    border-color: var(--jm-red-border);
+    color: var(--jm-red);
 }
 
 .jm-url-row {
@@ -966,6 +1089,10 @@
 /* ---------------- Responsive ---------------- */
 
 @media (max-width: 760px) {
+    .jm-uploads-grid {
+        grid-template-columns: 1fr;
+    }
+
     .jm-url-row {
         flex-direction: column;
         align-items: stretch;

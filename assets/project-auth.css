@@ -1,0 +1,277 @@
+/* ==========================================================================
+   Project-Scoped Authentication Gate for samulational.github.io/projects/
+   Matches style.css minimal palette (#f8f9f8, #ffffff, #141917, #1b5e4a)
+   ========================================================================== */
+
+.pa-auth-locked .content {
+    filter: blur(6px);
+    pointer-events: none;
+    user-select: none;
+}
+
+.pa-auth-backdrop {
+    position: fixed;
+    inset: 0;
+    z-index: 1200;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+    background: rgba(20, 25, 23, 0.42);
+    backdrop-filter: blur(5px);
+    -webkit-backdrop-filter: blur(5px);
+}
+
+.pa-auth-backdrop[hidden] {
+    display: none !important;
+}
+
+.pa-auth-card {
+    width: 100%;
+    max-width: 408px;
+    background: #ffffff;
+    border: 1px solid #e2e6e3;
+    border-radius: 14px;
+    padding: 26px 26px 22px;
+    box-shadow: 0 24px 56px -14px rgba(20, 25, 23, 0.34);
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    font-family: -apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", Helvetica, Arial, sans-serif;
+    color: #141917;
+}
+
+.pa-auth-card__brand {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.pa-auth-card__avatar {
+    width: 38px;
+    height: 38px;
+    border-radius: 9px;
+    object-fit: cover;
+    object-position: center 18%;
+    border: 1px solid #e2e6e3;
+    flex: none;
+}
+
+.pa-auth-card__eyebrow {
+    display: block;
+    font-size: 0.7rem;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: #1b5e4a;
+}
+
+.pa-auth-card__title {
+    font-size: 1.2rem;
+    font-weight: 600;
+    letter-spacing: -0.02em;
+    line-height: 1.25;
+    color: #141917;
+    margin: 0;
+}
+
+.pa-auth-card__subtitle {
+    font-size: 0.85rem;
+    line-height: 1.5;
+    color: #58635e;
+    margin: 0;
+}
+
+.pa-auth-form {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+.pa-auth-field {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+}
+
+.pa-auth-field label {
+    font-size: 0.76rem;
+    font-weight: 600;
+    color: #141917;
+}
+
+.pa-auth-input-wrap {
+    position: relative;
+    display: flex;
+    align-items: center;
+}
+
+.pa-auth-input {
+    width: 100%;
+    padding: 10px 12px;
+    border: 1px solid #d5dcd7;
+    border-radius: 9px;
+    font-family: inherit;
+    font-size: 0.88rem;
+    color: #141917;
+    background: #ffffff;
+    outline: none;
+    transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.pa-auth-input--pw {
+    padding-right: 42px;
+}
+
+.pa-auth-input--masked {
+    -webkit-text-security: disc;
+    text-security: disc;
+}
+
+.pa-auth-input:focus {
+    border-color: #1b5e4a;
+    box-shadow: 0 0 0 3px rgba(27, 94, 74, 0.14);
+}
+
+.pa-auth-eye {
+    position: absolute;
+    right: 6px;
+    width: 30px;
+    height: 30px;
+    border: none;
+    border-radius: 7px;
+    background: transparent;
+    color: #58635e;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+}
+
+.pa-auth-eye:hover {
+    color: #141917;
+    background: #f2f5f3;
+}
+
+.pa-auth-eye svg {
+    width: 17px;
+    height: 17px;
+}
+
+.pa-auth-error {
+    padding: 9px 11px;
+    border-radius: 8px;
+    background: rgba(159, 45, 45, 0.08);
+    border: 1px solid rgba(159, 45, 45, 0.28);
+    color: #9f2d2d;
+    font-size: 0.78rem;
+    line-height: 1.4;
+}
+
+.pa-auth-error[hidden] {
+    display: none !important;
+}
+
+.pa-auth-submit {
+    width: 100%;
+    padding: 10px 14px;
+    border: none;
+    border-radius: 9px;
+    background: #1b5e4a;
+    color: #ffffff;
+    font-family: inherit;
+    font-size: 0.88rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background-color 0.15s ease, opacity 0.15s ease;
+}
+
+.pa-auth-submit:hover:not(:disabled) {
+    background: #154b3b;
+}
+
+.pa-auth-submit:disabled {
+    opacity: 0.6;
+    cursor: wait;
+}
+
+.pa-auth-footer {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding-top: 10px;
+    border-top: 1px solid #edf0ee;
+    font-size: 0.75rem;
+    color: #58635e;
+}
+
+.pa-auth-back {
+    color: #141917;
+    font-weight: 600;
+    text-decoration: none;
+    border-bottom: none !important;
+}
+
+.pa-auth-back:hover {
+    color: #1b5e4a;
+    text-decoration: underline;
+}
+
+/* Authenticated user chip in project header controls */
+.pa-user-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 3px 6px 3px 10px;
+    border-radius: 999px;
+    border: 1px solid #e2e6e3;
+    background: #ffffff;
+    font-size: 0.74rem;
+    font-weight: 600;
+    color: #141917;
+}
+
+.pa-user-chip[hidden] {
+    display: none !important;
+}
+
+.pa-user-chip__dot {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: #1b5e4a;
+    flex: none;
+}
+
+.pa-user-chip__id {
+    max-width: 110px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.pa-user-chip__logout {
+    border: 1px solid #e2e6e3;
+    border-radius: 999px;
+    padding: 2px 8px;
+    background: #f8f9f8;
+    color: #141917;
+    font-family: inherit;
+    font-size: 0.7rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.14s ease;
+}
+
+.pa-user-chip__logout:hover {
+    border-color: #9f2d2d;
+    color: #9f2d2d;
+    background: rgba(159, 45, 45, 0.06);
+}
+
+@media (max-width: 640px) {
+    .pa-user-chip__id {
+        display: none;
+    }
+}
