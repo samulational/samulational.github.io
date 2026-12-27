@@ -2,7 +2,7 @@
   // =========================================================================
   // Configuration
   // =========================================================================
-  const DEFAULT_API_BASE = "https://contract-analyzer-backend.onrender.com";
+  const DEFAULT_API_BASE = "https://contract-analyzer-backend-quag.onrender.com";
   const urlParams = new URLSearchParams(window.location.search);
   const STORAGE_API_KEY = "ca-api-url";
   const SESSION_KEY_STORAGE = "ca-x-api-key";
