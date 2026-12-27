@@ -1,0 +1,314 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Contract Analysis Assistant — Legal contract analysis chatbot with real-time web grounding by Samy Benhoussa.">
+    <title>Contract Analysis Assistant | Samy Benhoussa</title>
+    <link rel="stylesheet" href="../style.css">
+    <link rel="stylesheet" href="../assets/project-auth.css?v=1">
+    <link rel="stylesheet" href="contract-analyzer.css?v=2">
+</head>
+
+<body>
+    <div class="shell shell--wide">
+
+        <aside class="sidebar">
+            <div class="identity">
+                <img src="../assets/samy.jpeg" alt="Portrait of Samy Benhoussa" class="avatar">
+                <div>
+                    <a href="../" class="site-name">Samy Benhoussa</a>
+                    <p class="site-role">AI Research Engineer, Ph.D.</p>
+                </div>
+            </div>
+
+            <nav class="nav" aria-label="Primary navigation">
+                <a href="../">About</a>
+                <a href="../work/">Work</a>
+                <a href="../titles/">Titles</a>
+                <a href="../projects/" class="active">Projects</a>
+                <a href="../entrepreneurship/">Entrepreneurship</a>
+                <a href="../research/">Research</a>
+                <a href="../talks/">Talks</a>
+            </nav>
+
+            <div class="sidebar-links">
+                <a href="https://scholar.google.com/citations?hl=fr&user=O49n5N5jRqAC" target="_blank" rel="noopener noreferrer">Google Scholar</a>
+                <a href="https://www.linkedin.com/in/samybenlink/" target="_blank" rel="noopener noreferrer">LinkedIn</a>
+                <a href="https://swingingbottle.com/founder" target="_blank" rel="noopener noreferrer">Swinging Bottle</a>
+                <a href="mailto:samulational@gmail.com">Email</a>
+            </div>
+        </aside>
+
+        <main class="content">
+            <header class="page-header lx-page-header">
+                <div class="lx-header-top">
+                    <p class="kicker">Projects / Legal AI</p>
+                    <div class="lx-header-controls">
+                        <span class="lx-status-pill lx-status-pill--checking" id="apiStatusPill" title="FastAPI Backend Status">
+                            <span class="lx-status-dot"></span>
+                            <span id="apiStatusText" data-lx-i18n="apiChecking">Connecting…</span>
+                        </span>
+                        <div class="lx-lang-toggle" role="group" aria-label="Interface language">
+                            <button type="button" class="lx-lang-btn is-active" data-lang-option="en" aria-pressed="true">EN</button>
+                            <span class="lx-lang-sep" aria-hidden="true">/</span>
+                            <button type="button" class="lx-lang-btn" data-lang-option="fr" aria-pressed="false">FR</button>
+                        </div>
+                    </div>
+                </div>
+                <h1 data-lx-i18n="appTitle">Contract Analysis Assistant</h1>
+                <p class="lead" data-lx-i18n="appSubtitle">
+                    Upload a contract (PDF, DOCX, TXT, MD) to run a one-click legal compliance audit or ask clause-by-clause questions grounded in live official legal sources.
+                </p>
+                <p class="lx-provider-meta" id="providerMetaBar" hidden>
+                    <span id="providerMetaText"></span>
+                </p>
+            </header>
+
+            <!-- Session & Document Control Card -->
+            <section class="section lx-control-card" aria-label="Session and contract controls">
+                <!-- Session Row -->
+                <div class="lx-session-bar">
+                    <div class="lx-field lx-field--grow">
+                        <label for="sessionSelect" data-lx-i18n="activeSessionLabel">Active Session</label>
+                        <select id="sessionSelect" class="lx-input lx-input--sm">
+                            <option value="" data-lx-i18n="noSessionOption">No session yet — create one below</option>
+                        </select>
+                    </div>
+                    <button type="button" class="lx-btn lx-btn--secondary lx-btn--sm" id="toggleNewSessionBtn" data-lx-i18n="newSessionBtn">
+                        + New Session
+                    </button>
+                    <button type="button" class="lx-btn lx-btn--danger lx-btn--sm" id="deleteSessionBtn" hidden data-lx-i18n="deleteSessionBtn">
+                        Delete
+                    </button>
+                </div>
+
+                <!-- Create Session Form -->
+                <div class="lx-new-session-panel" id="newSessionPanel">
+                    <div class="lx-grid-3">
+                        <div class="lx-field">
+                            <label for="newSessionTitle" data-lx-i18n="sessionTitleLabel">Session Title</label>
+                            <input id="newSessionTitle" type="text" class="lx-input lx-input--sm" placeholder="Employment Contract Review" data-lx-placeholder="sessionTitlePlaceholder" />
+                        </div>
+                        <div class="lx-field">
+                            <label for="jurisdictionSelect" data-lx-i18n="jurisdictionLabel">Jurisdiction</label>
+                            <select id="jurisdictionSelect" class="lx-input lx-input--sm">
+                                <option value="France">France</option>
+                                <option value="Union européenne">European Union</option>
+                                <option value="Belgique">Belgium</option>
+                                <option value="Suisse">Switzerland</option>
+                                <option value="Canada / Québec">Canada / Québec</option>
+                                <option value="Royaume-Uni">United Kingdom</option>
+                                <option value="États-Unis">United States</option>
+                            </select>
+                        </div>
+                        <div class="lx-field">
+                            <label for="contractTypeSelect" data-lx-i18n="contractTypeLabel">Contract Type</label>
+                            <select id="contractTypeSelect" class="lx-input lx-input--sm">
+                                <option value="Contrat de travail">Employment Contract</option>
+                                <option value="Contrat commercial">Commercial Agreement</option>
+                                <option value="Bail">Lease Agreement</option>
+                                <option value="CGV / CGU">Terms of Service / Sale</option>
+                                <option value="NDA / Confidentialité">NDA / Confidentiality</option>
+                                <option value="Pacte d'associés">Shareholders' Agreement</option>
+                                <option value="Prestation de services">Services Agreement</option>
+                                <option value="Contrat général">General Contract</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="lx-inline-actions">
+                        <button type="button" class="lx-btn lx-btn--primary lx-btn--sm" id="createSessionBtn" data-lx-i18n="createSessionBtn">
+                            Create Session
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Contract Upload Dropzone -->
+                <div class="lx-upload-zone" id="uploadDropzone">
+                    <input type="file" id="contractFileInput" accept=".pdf,.docx,.txt,.md" hidden />
+                    <div class="lx-upload-zone__copy">
+                        <strong data-lx-i18n="uploadTitle">Attach contract documents</strong>
+                        <span data-lx-i18n="uploadHint">Drop a legal contract (.pdf, .docx, .txt, or .md, max 15 MB) — non-contract files are automatically rejected.</span>
+                    </div>
+                    <button type="button" class="lx-btn lx-btn--secondary lx-btn--sm" id="browseFileBtn" data-lx-i18n="browseFileBtn">
+                        Upload File
+                    </button>
+                </div>
+
+                <!-- Uploaded Contracts List -->
+                <div class="lx-contracts-list" id="contractsList" hidden></div>
+
+                <!-- 1-Click Full Audit Row -->
+                <div class="lx-audit-row">
+                    <div class="lx-field lx-field--grow">
+                        <label for="auditFocusInput" data-lx-i18n="auditFocusLabel">1-Click Audit Focus (optional)</label>
+                        <input
+                            id="auditFocusInput"
+                            type="text"
+                            class="lx-input lx-input--sm"
+                            data-lx-placeholder="auditFocusPlaceholder"
+                            placeholder="e.g. non-compete clause, liability cap, IP ownership, termination notice..."
+                        />
+                    </div>
+                    <button type="button" class="lx-btn lx-btn--primary" id="runAuditBtn" disabled>
+                        <span data-lx-i18n="runAuditBtn">1-Click Legal Audit</span>
+                    </button>
+                </div>
+
+                <!-- Advanced Orchestration & API Settings -->
+                <details class="lx-details" id="advancedDetails">
+                    <summary data-lx-i18n="advancedSettings">Orchestration &amp; API Settings</summary>
+                    <div class="lx-details__body">
+                        <div class="lx-grid-2">
+                            <div class="lx-field">
+                                <label for="modeSelect" data-lx-i18n="modeLabel">Orchestration Mode</label>
+                                <select id="modeSelect" class="lx-input lx-input--sm">
+                                    <option value="auto" data-lx-i18n="modeAuto">Auto (Gemini research + Groq synthesis)</option>
+                                    <option value="gemini" data-lx-i18n="modeGemini">Gemini (1M context + Google Search)</option>
+                                    <option value="groq" data-lx-i18n="modeGroq">Groq (BM25 excerpts + browser_search)</option>
+                                </select>
+                            </div>
+                            <div class="lx-field lx-field--checkbox-wrap">
+                                <label class="lx-checkbox">
+                                    <input type="checkbox" id="webSearchCheckbox" checked />
+                                    <span data-lx-i18n="webSearchLabel">Enable live legal web search grounding</span>
+                                </label>
+                            </div>
+                        </div>
+
+                        <hr class="lx-divider" />
+
+                        <div class="lx-grid-2">
+                            <div class="lx-field">
+                                <label for="apiUrlInput" data-lx-i18n="apiUrlLabel">Backend URL</label>
+                                <input
+                                    id="apiUrlInput"
+                                    type="url"
+                                    class="lx-input lx-input--sm"
+                                    placeholder="https://contract-analyzer-backend.onrender.com"
+                                />
+                            </div>
+                            <div class="lx-field">
+                                <label for="apiKeyInput" data-lx-i18n="apiKeyLabel">Optional X-API-Key</label>
+                                <div class="lx-input-secret">
+                                    <input
+                                        id="apiKeyInput"
+                                        type="password"
+                                        class="lx-input lx-input--sm"
+                                        autocomplete="off"
+                                        data-lx-placeholder="apiKeyPlaceholder"
+                                        placeholder="Not needed if APP_API_KEY is unset"
+                                    />
+                                    <button type="button" class="lx-secret-toggle" id="toggleKeyBtn" aria-label="Show or hide API key">
+                                        <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true">
+                                            <path d="M2.5 10s3-5.5 7.5-5.5S17.5 10 17.5 10s-3 5.5-7.5 5.5S2.5 10 2.5 10Z" />
+                                            <circle cx="10" cy="10" r="2.2" />
+                                        </svg>
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="lx-conn-actions">
+                            <button type="button" class="lx-btn lx-btn--secondary lx-btn--sm" id="testConnBtn" data-lx-i18n="testConn">
+                                Test Connection
+                            </button>
+                            <span class="lx-conn-hint" id="connFeedback"></span>
+                        </div>
+                    </div>
+                </details>
+
+                <!-- Progress Card -->
+                <div class="lx-progress" id="progressCard" hidden>
+                    <div class="lx-progress__top">
+                        <span class="lx-progress__stage" id="progressStage">Analyzing contract…</span>
+                        <span class="lx-spinner" aria-hidden="true"></span>
+                    </div>
+                    <p class="lx-progress__msg" id="progressMsg"></p>
+                </div>
+
+                <!-- Error Banner -->
+                <div class="lx-alert lx-alert--error" id="errorBanner" hidden></div>
+            </section>
+
+            <!-- Interactive Legal Chat Workspace -->
+            <section class="section lx-chat-card" aria-label="Legal chat workspace">
+                <div class="lx-chat-header">
+                    <div>
+                        <h2 class="lx-chat-title" id="chatSessionTitle" data-lx-i18n="chatHeading">Contract Q&amp;A &amp; Audit Thread</h2>
+                        <p class="lx-chat-sub" id="chatSessionMeta" data-lx-i18n="chatSubEmpty">Upload a document or ask any legal question to start.</p>
+                    </div>
+                </div>
+
+                <div class="lx-messages" id="messagesContainer"></div>
+
+                <!-- Chat Composer -->
+                <form class="lx-composer" id="chatForm">
+                    <textarea
+                        id="chatInput"
+                        class="lx-input lx-textarea"
+                        rows="2"
+                        data-lx-placeholder="chatPlaceholder"
+                        placeholder="Ask a question about a clause, obligation, or legal compliance point..."
+                    ></textarea>
+                    <button type="submit" class="lx-btn lx-btn--primary" id="sendChatBtn">
+                        <span data-lx-i18n="sendBtn">Send</span>
+                    </button>
+                </form>
+
+                <p class="lx-disclaimer" data-lx-i18n="disclaimer">
+                    Legal notice: Contract Analysis Assistant provides AI-assisted legal analysis for informational purposes only and does not replace a qualified attorney.
+                </p>
+            </section>
+
+            <!-- Pipeline Overview (Swiss Index) -->
+            <section class="section section--divided" id="pipelineOverview" aria-label="Architecture overview">
+                <h2 class="section-title" data-lx-i18n="howItWorks">Architecture</h2>
+                <div class="entry-list">
+                    <article class="entry-row">
+                        <div class="entry-gutter">01</div>
+                        <div class="entry-body">
+                            <h3 data-lx-i18n="step1Title">Document Extraction &amp; BM25 Retrieval</h3>
+                            <p class="entry-desc" data-lx-i18n="step1Desc">
+                                Extracts text and tables from PDF, DOCX, TXT, and Markdown contracts (up to 15 MB), splits them into overlapping clause-aware chunks, and ranks excerpts with a lightweight pure-Python BM25 scorer.
+                            </p>
+                        </div>
+                    </article>
+
+                    <article class="entry-row">
+                        <div class="entry-gutter">02</div>
+                        <div class="entry-body">
+                            <h3 data-lx-i18n="step2Title">Dual-LLM Orchestration &amp; Live Legal Grounding</h3>
+                            <p class="entry-desc" data-lx-i18n="step2Desc">
+                                In Auto mode, Gemini (1M context) reads the full contract and queries official legal portals via Google Search Grounding, then Groq synthesizes an actionable brief with automatic TPM guardrails and resilient fallback.
+                            </p>
+                        </div>
+                    </article>
+
+                    <article class="entry-row">
+                        <div class="entry-gutter">03</div>
+                        <div class="entry-body">
+                            <h3 data-lx-i18n="step3Title">Zero-Invention Audit &amp; Verified Citations</h3>
+                            <p class="entry-desc" data-lx-i18n="step3Desc">
+                                Separates contractual wording, verified law and case law, concrete risks, and redline proposals, attaching every verified official URL and search query directly below each response.
+                            </p>
+                        </div>
+                    </article>
+                </div>
+            </section>
+
+            <footer class="footer">
+                © 2026 Samy Benhoussa
+            </footer>
+        </main>
+
+    </div>
+
+    <div class="lx-toast" id="toast" role="status" aria-live="polite" hidden></div>
+
+    <script src="../assets/project-auth.js?v=2"></script>
+    <script src="contract-analyzer.js?v=5"></script>
+</body>
+
+</html>
