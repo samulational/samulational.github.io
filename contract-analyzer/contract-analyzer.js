@@ -2,10 +2,7 @@
   // =========================================================================
   // Configuration
   // =========================================================================
-  const DEFAULT_API_BASE = "https://contract-analyzer-backend-quag.onrender.com";
-  const urlParams = new URLSearchParams(window.location.search);
-  const STORAGE_API_KEY = "ca-api-url";
-  const SESSION_KEY_STORAGE = "ca-x-api-key";
+  const API_BASE = "https://contract-analyzer-backend-quag.onrender.com";
   const LANG_STORAGE_KEY = "ca-lang";
 
   const DEFAULT_JURISDICTION = "France";
@@ -19,16 +16,12 @@
       uploadTitle: "Attach contract documents",
       uploadHint: "Drop a legal contract (.pdf, .docx, .txt, or .md, max 15 MB) — non-contract files are automatically rejected.",
       browseFileBtn: "Upload File",
-      advancedSettings: "Orchestration & API Settings",
+      advancedSettings: "Orchestration Settings",
       modeLabel: "Orchestration Mode",
       modeAuto: "Auto (Gemini research + Groq synthesis)",
       modeGemini: "Gemini (1M context + Google Search)",
       modeGroq: "Groq (BM25 excerpts + browser_search)",
       webSearchLabel: "Enable live legal web search grounding",
-      apiUrlLabel: "Backend URL",
-      apiKeyLabel: "Optional X-API-Key",
-      apiKeyPlaceholder: "Not needed if APP_API_KEY is unset",
-      testConn: "Test Connection",
       chatHeading: "Contract Q&A",
       chatSubEmpty: "Upload a contract above, then ask any question about its clauses.",
       chatSubLoadedOne: "1 document loaded · Ask any question below.",
@@ -57,7 +50,6 @@
       chatMsg: "Grounding answer against uploaded contracts and official legal portals.",
       toastUploaded: "Contract uploaded and indexed.",
       toastContractDeleted: "Contract removed.",
-      toastConnOk: "Connected to Contract Analysis Assistant backend.",
     },
     fr: {
       appTitle: "Contract Analysis Assistant",
@@ -66,16 +58,12 @@
       uploadTitle: "Joindre vos contrats",
       uploadHint: "Glissez un contrat juridique (.pdf, .docx, .txt ou .md, 15 Mo max) — les documents non contractuels sont automatiquement refusés.",
       browseFileBtn: "Téléverser un fichier",
-      advancedSettings: "Orchestration & Paramètres API",
+      advancedSettings: "Paramètres d'orchestration",
       modeLabel: "Mode d'orchestration",
       modeAuto: "Auto (recherche Gemini + synthèse Groq)",
       modeGemini: "Gemini (contexte 1M + Google Search)",
       modeGroq: "Groq (extraits BM25 + browser_search)",
       webSearchLabel: "Activer la recherche web juridique en temps réel",
-      apiUrlLabel: "URL du backend",
-      apiKeyLabel: "Clé X-API-Key (optionnelle)",
-      apiKeyPlaceholder: "Inutile si APP_API_KEY est vide",
-      testConn: "Tester la connexion",
       chatHeading: "Questions & Réponses juridiques",
       chatSubEmpty: "Téléversez un contrat ci-dessus, puis posez vos questions sur ses clauses.",
       chatSubLoadedOne: "1 document chargé · Posez votre question ci-dessous.",
@@ -104,7 +92,6 @@
       chatMsg: "Vérification sur vos contrats et sur les sources juridiques officielles.",
       toastUploaded: "Contrat téléversé et indexé.",
       toastContractDeleted: "Contrat supprimé.",
-      toastConnOk: "Connecté au backend Contract Analysis Assistant.",
     },
   };
 
@@ -113,8 +100,6 @@
   // =========================================================================
   const state = {
     lang: localStorage.getItem(LANG_STORAGE_KEY) === "fr" ? "fr" : "en",
-    apiBase: (urlParams.get("api") || localStorage.getItem(STORAGE_API_KEY) || DEFAULT_API_BASE).replace(/\/+$/, ""),
-    apiKey: sessionStorage.getItem(SESSION_KEY_STORAGE) || "",
     activeSessionId: null,
     activeSession: null,
     busy: false,
@@ -131,11 +116,6 @@
     contractsList: $("contractsList"),
     modeSelect: $("modeSelect"),
     webSearchCheckbox: $("webSearchCheckbox"),
-    apiUrlInput: $("apiUrlInput"),
-    apiKeyInput: $("apiKeyInput"),
-    toggleKeyBtn: $("toggleKeyBtn"),
-    testConnBtn: $("testConnBtn"),
-    connFeedback: $("connFeedback"),
     progressCard: $("progressCard"),
     progressStage: $("progressStage"),
     progressMsg: $("progressMsg"),
@@ -318,17 +298,11 @@
   // =========================================================================
   // API Helpers
   // =========================================================================
-  function buildHeaders(extra = {}) {
-    const h = { ...extra };
-    if (state.apiKey) h["X-API-Key"] = state.apiKey;
-    return h;
-  }
-
   async function apiFetch(path, options = {}) {
-    const url = `${state.apiBase}${path}`;
+    const url = `${API_BASE}${path}`;
     const res = await fetch(url, {
       ...options,
-      headers: buildHeaders(options.headers || {}),
+      headers: { ...(options.headers || {}) },
     });
     const text = await res.text();
     let data = null;
@@ -343,7 +317,7 @@
     return data;
   }
 
-  async function checkHealth(showFeedback = false) {
+  async function checkHealth() {
     try {
       const data = await apiFetch("/api/health");
 
@@ -356,16 +330,9 @@
         els.providerMetaText.textContent = parts.join(" · ");
         els.providerMetaBar.hidden = false;
       }
-      if (showFeedback) {
-        els.connFeedback.textContent = t("toastConnOk");
-        showToast(t("toastConnOk"));
-      }
       return true;
-    } catch (err) {
+    } catch {
       els.providerMetaBar.hidden = true;
-      if (showFeedback) {
-        els.connFeedback.textContent = err.message;
-      }
       return false;
     }
   }
@@ -585,9 +552,6 @@
   // =========================================================================
   // Event Wiring & Bootstrap
   // =========================================================================
-  els.apiUrlInput.value = state.apiBase;
-  els.apiKeyInput.value = state.apiKey;
-
   document.querySelectorAll(".lx-lang-btn").forEach((btn) => {
     btn.addEventListener("click", () => {
       state.lang = btn.getAttribute("data-lang-option") === "fr" ? "fr" : "en";
@@ -632,43 +596,19 @@
     }
   });
 
-  els.apiUrlInput.addEventListener("change", () => {
-    const cleaned = els.apiUrlInput.value.trim().replace(/\/+$/, "");
-    if (cleaned) {
-      state.apiBase = cleaned;
-      localStorage.setItem(STORAGE_API_KEY, cleaned);
-    }
-  });
-
-  els.apiKeyInput.addEventListener("change", () => {
-    state.apiKey = els.apiKeyInput.value.trim();
-    if (state.apiKey) sessionStorage.setItem(SESSION_KEY_STORAGE, state.apiKey);
-    else sessionStorage.removeItem(SESSION_KEY_STORAGE);
-  });
-
-  els.toggleKeyBtn.addEventListener("click", () => {
-    els.apiKeyInput.type = els.apiKeyInput.type === "password" ? "text" : "password";
-  });
-
-  els.testConnBtn.addEventListener("click", async () => {
-    const cleaned = els.apiUrlInput.value.trim().replace(/\/+$/, "");
-    if (cleaned) {
-      state.apiBase = cleaned;
-      localStorage.setItem(STORAGE_API_KEY, cleaned);
-    }
-    state.apiKey = els.apiKeyInput.value.trim();
-    await checkHealth(true);
-  });
-
   // Init
   applyI18n();
-  checkHealth(false);
   if (window.ProjectAuth) {
     window.ProjectAuth.init({
       authBase: "https://dratesammy--contract-analyzer-auth-api.us-east.modal.run",
-      getApiBase: () => state.apiBase,
+      getApiBase: () => API_BASE,
       projectName: "Contract Analysis Assistant",
       langStorageKey: LANG_STORAGE_KEY,
+      onAuthenticated: () => {
+        checkHealth();
+      },
     });
+  } else {
+    checkHealth();
   }
 })();

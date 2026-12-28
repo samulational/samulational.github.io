@@ -159,35 +159,6 @@
     line-height: 1.5;
 }
 
-.lx-input-secret {
-    position: relative;
-    display: flex;
-    align-items: center;
-}
-
-.lx-input-secret .lx-input {
-    padding-right: 34px;
-}
-
-.lx-secret-toggle {
-    position: absolute;
-    right: 6px;
-    width: 26px;
-    height: 26px;
-    border: none;
-    background: transparent;
-    color: var(--ink-faint);
-    cursor: pointer;
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-}
-
-.lx-secret-toggle svg {
-    width: 15px;
-    height: 15px;
-}
-
 /* ---------------- Buttons ---------------- */
 
 .lx-btn {
@@ -364,24 +335,6 @@
     accent-color: var(--accent);
     width: 14px;
     height: 14px;
-}
-
-.lx-divider {
-    border: none;
-    border-top: 1px solid var(--line);
-}
-
-.lx-conn-actions {
-    display: flex;
-    align-items: center;
-    gap: 12px;
-    flex-wrap: wrap;
-}
-
-.lx-conn-hint {
-    font-family: var(--mono);
-    font-size: 0.74rem;
-    color: var(--ink-faint);
 }
 
 .lx-progress {

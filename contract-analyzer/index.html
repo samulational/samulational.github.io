@@ -8,7 +8,7 @@
     <title>Contract Analysis Assistant | Samy Benhoussa</title>
     <link rel="stylesheet" href="../style.css">
     <link rel="stylesheet" href="../assets/project-auth.css?v=2">
-    <link rel="stylesheet" href="contract-analyzer.css?v=3">
+    <link rel="stylesheet" href="contract-analyzer.css?v=4">
 </head>
 
 <body>
@@ -79,9 +79,9 @@
                 <!-- Uploaded Contracts List -->
                 <div class="lx-contracts-list" id="contractsList" hidden></div>
 
-                <!-- Advanced Orchestration & API Settings -->
+                <!-- Orchestration Settings -->
                 <details class="lx-details" id="advancedDetails">
-                    <summary data-lx-i18n="advancedSettings">Orchestration &amp; API Settings</summary>
+                    <summary data-lx-i18n="advancedSettings">Orchestration Settings</summary>
                     <div class="lx-details__body">
                         <div class="lx-grid-2">
                             <div class="lx-field">
@@ -98,46 +98,6 @@
                                     <span data-lx-i18n="webSearchLabel">Enable live legal web search grounding</span>
                                 </label>
                             </div>
-                        </div>
-
-                        <hr class="lx-divider" />
-
-                        <div class="lx-grid-2">
-                            <div class="lx-field">
-                                <label for="apiUrlInput" data-lx-i18n="apiUrlLabel">Backend URL</label>
-                                <input
-                                    id="apiUrlInput"
-                                    type="url"
-                                    class="lx-input lx-input--sm"
-                                    placeholder="https://contract-analyzer-backend-quag.onrender.com"
-                                />
-                            </div>
-                            <div class="lx-field">
-                                <label for="apiKeyInput" data-lx-i18n="apiKeyLabel">Optional X-API-Key</label>
-                                <div class="lx-input-secret">
-                                    <input
-                                        id="apiKeyInput"
-                                        type="password"
-                                        class="lx-input lx-input--sm"
-                                        autocomplete="off"
-                                        data-lx-placeholder="apiKeyPlaceholder"
-                                        placeholder="Not needed if APP_API_KEY is unset"
-                                    />
-                                    <button type="button" class="lx-secret-toggle" id="toggleKeyBtn" aria-label="Show or hide API key">
-                                        <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true">
-                                            <path d="M2.5 10s3-5.5 7.5-5.5S17.5 10 17.5 10s-3 5.5-7.5 5.5S2.5 10 2.5 10Z" />
-                                            <circle cx="10" cy="10" r="2.2" />
-                                        </svg>
-                                    </button>
-                                </div>
-                            </div>
-                        </div>
-
-                        <div class="lx-conn-actions">
-                            <button type="button" class="lx-btn lx-btn--secondary lx-btn--sm" id="testConnBtn" data-lx-i18n="testConn">
-                                Test Connection
-                            </button>
-                            <span class="lx-conn-hint" id="connFeedback"></span>
                         </div>
                     </div>
                 </details>
@@ -231,7 +191,7 @@
     <div class="lx-toast" id="toast" role="status" aria-live="polite" hidden></div>
 
     <script src="../assets/project-auth.js?v=3"></script>
-    <script src="contract-analyzer.js?v=8"></script>
+    <script src="contract-analyzer.js?v=9"></script>
 </body>
 
 </html>

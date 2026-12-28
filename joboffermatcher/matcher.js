@@ -2,10 +2,7 @@
   // =========================================================================
   // Configuration
   // =========================================================================
-  const DEFAULT_API_BASE = "https://joboffermatcher.onrender.com";
-  const urlParams = new URLSearchParams(window.location.search);
-  const STORAGE_API_KEY = "jm-api-url";
-  const SESSION_KEY_STORAGE = "jm-x-api-key";
+  const API_BASE = "https://joboffermatcher.onrender.com";
   const LANG_STORAGE_KEY = "jm-lang";
 
   const MAX_CATALOG_BYTES = 2 * 1024 * 1024; // 2 MB
@@ -66,10 +63,6 @@
       appTitle: "Job Offer Matcher",
       appSubtitle:
         "Upload your .txt experience catalog and .tex base CV, paste a job offer URL, and generate a strictly grounded tailored CV via hybrid RAG.",
-      apiUrlLabel: "Backend URL",
-      apiKeyLabel: "Optional x-api-key",
-      apiKeyPlaceholder: "Not needed in public mode",
-      testConn: "Test Connection",
       catalogUploadLabel: "Experience Catalog (.txt)",
       catalogUploadHint:
         "Drop your career experience catalog (.txt, max 2 MB) — non-catalog files are automatically rejected.",
@@ -96,7 +89,7 @@
       offerUrlPlaceholder: "https://www.welcometothejungle.com/fr/companies/...",
       offerUrlHint:
         "Supports LinkedIn, Indeed, HelloWork, Welcome to the Jungle, and direct company career pages. Files are processed statelessly and never stored on the server.",
-      pipelineParams: "Advanced & API Settings",
+      pipelineParams: "Advanced Settings",
       cvLangLabel: "CV Language",
       cvLangAuto: "Auto (Match job offer)",
       topNLabel: "Top-N RAG bullets",
@@ -143,17 +136,13 @@
       pdfFailedErr: "Failed to compile CV PDF.",
       invalidUrlErr: "Please enter a valid job offer URL starting with http:// or https://.",
       stageUrl: "Validating files, extracting offer via Apify, running hybrid RAG & tailoring CV…",
-      stageHint: "First request after Render sleep may take ~25–50s (cold start + extraction).",
+      stageHint: "First request after an idle period may take ~25–50s (cold start + extraction).",
       noResultsMsg: "No adapted CV could be generated from this URL. Please try another posting link.",
     },
     fr: {
       appTitle: "Job Offer Matcher",
       appSubtitle:
         "Téléversez votre catalogue d'expériences (.txt) et votre CV de base (.tex), collez l'URL d'une offre d'emploi et générez un CV adapté sans hallucination par RAG hybride.",
-      apiUrlLabel: "URL du backend",
-      apiKeyLabel: "Clé x-api-key (optionnelle)",
-      apiKeyPlaceholder: "Non requise en mode public",
-      testConn: "Tester la connexion",
       catalogUploadLabel: "Catalogue d'expériences (.txt)",
       catalogUploadHint:
         "Déposez votre catalogue d'expériences (.txt, max 2 Mo) — les fichiers hors catalogue sont automatiquement rejetés.",
@@ -180,7 +169,7 @@
       offerUrlPlaceholder: "https://www.welcometothejungle.com/fr/companies/...",
       offerUrlHint:
         "Compatible LinkedIn, Indeed, HelloWork, Welcome to the Jungle et pages carrières directes. Vos fichiers sont traités sans état et jamais stockés sur le serveur.",
-      pipelineParams: "Paramètres avancés & API",
+      pipelineParams: "Paramètres avancés",
       cvLangLabel: "Langue du CV",
       cvLangAuto: "Auto (Langue de l'offre)",
       topNLabel: "Top-N bullets RAG",
@@ -227,7 +216,7 @@
       pdfFailedErr: "Échec de la compilation du CV PDF.",
       invalidUrlErr: "Veuillez saisir une URL d'offre valide commençant par http:// ou https://.",
       stageUrl: "Validation des fichiers, extraction de l'offre, RAG hybride & adaptation du CV…",
-      stageHint: "La première requête après mise en veille Render peut prendre ~25–50 s.",
+      stageHint: "La première requête après une période d'inactivité peut prendre ~25–50 s.",
       noResultsMsg: "Aucun CV adapté n'a pu être généré depuis cette URL. Essayez un autre lien.",
     },
   };
@@ -255,19 +244,11 @@
   }
 
   function getApiBase() {
-    const raw = (document.getElementById("apiUrlInput").value || DEFAULT_API_BASE).trim();
-    return raw.replace(/\/+$/, "");
-  }
-
-  function getApiKey() {
-    return (document.getElementById("apiKeyInput").value || "").trim();
+    return API_BASE;
   }
 
   function buildAuthHeaders(extra = {}) {
-    const headers = { ...extra };
-    const key = getApiKey();
-    if (key) headers["x-api-key"] = key;
-    return headers;
+    return { ...extra };
   }
 
   function scoreColor(score) {
@@ -471,9 +452,6 @@
       const body = await resp.json().catch(() => ({}));
 
       if (!resp.ok) {
-        if (resp.status === 401) {
-          document.getElementById("advancedDetails").open = true;
-        }
         const detail = body.detail || `Validation failed (HTTP ${resp.status})`;
         if (isCatalog) {
           selectedCatalogFile = null;
@@ -576,38 +554,11 @@
   });
 
   // =========================================================================
-  // API Connection & Health
+  // API Warmup
   // =========================================================================
-  const apiUrlInput = document.getElementById("apiUrlInput");
-  const apiKeyInput = document.getElementById("apiKeyInput");
-
-  const savedApiUrl = localStorage.getItem(STORAGE_API_KEY);
-  apiUrlInput.value =
-    urlParams.get("api") ||
-    (savedApiUrl && !savedApiUrl.includes("mlops-cv-assistant.onrender.com")
-      ? savedApiUrl
-      : DEFAULT_API_BASE);
-  apiKeyInput.value = sessionStorage.getItem(SESSION_KEY_STORAGE) || "";
-
-  apiUrlInput.addEventListener("change", () => {
-    localStorage.setItem(STORAGE_API_KEY, getApiBase());
-    checkApiHealth(false);
-  });
-
-  apiKeyInput.addEventListener("input", () => {
-    sessionStorage.setItem(SESSION_KEY_STORAGE, getApiKey());
-  });
-
-  document.getElementById("toggleKeyBtn").addEventListener("click", () => {
-    apiKeyInput.type = apiKeyInput.type === "password" ? "text" : "password";
-  });
-
-  async function checkApiHealth(showFeedback = false) {
-    const feedback = document.getElementById("connFeedback");
+  async function checkApiHealth() {
     const catalogBar = document.getElementById("catalogBar");
     const catalogBarText = document.getElementById("catalogBarText");
-
-    if (showFeedback) feedback.textContent = "Testing…";
 
     try {
       const ctrl = new AbortController();
@@ -622,18 +573,10 @@
       catalogBarText.textContent = `Stateless upload mode · ${
         data.embedding_model ?? "gemini-embedding-2"
       } · ${modelCount} LLMs`;
-
-      if (showFeedback) {
-        feedback.textContent = "Health OK (stateless upload mode).";
-      }
-    } catch (err) {
-      if (showFeedback) {
-        feedback.textContent = `Unreachable (${err.name === "AbortError" ? "cold start timeout" : "network"}).`;
-      }
+    } catch {
+      // Silent warmup failure; errors are surfaced when the user submits a request.
     }
   }
-
-  document.getElementById("testConnBtn").addEventListener("click", () => checkApiHealth(true));
 
   // =========================================================================
   // URL Input & Pipeline Execution
@@ -715,9 +658,6 @@
 
       const body = await resp.json().catch(() => ({}));
       if (!resp.ok) {
-        if (resp.status === 401) {
-          document.getElementById("advancedDetails").open = true;
-        }
         throw new Error(body.detail || `API returned HTTP ${resp.status}`);
       }
 
@@ -726,7 +666,7 @@
       if (err && err.name === "AbortError") {
         showError("Request timed out after 120s. Please try again.");
       } else {
-        showError(err.message || "Request failed. The Render backend may be waking up—please retry.");
+        showError(err.message || "Request failed. The service may be waking up—please retry.");
       }
     } finally {
       clearTimeout(reqTimeout);
@@ -1283,13 +1223,17 @@
 
   // Initialize
   applyLanguage(currentLang);
-  checkApiHealth(false);
   if (window.ProjectAuth) {
     window.ProjectAuth.init({
       authBase: "https://dratesammy--joboffermatcher-auth-api.us-east.modal.run",
       getApiBase,
       projectName: "Job Offer Matcher",
       langStorageKey: LANG_STORAGE_KEY,
+      onAuthenticated: () => {
+        checkApiHealth();
+      },
     });
+  } else {
+    checkApiHealth();
   }
 })();
