@@ -8,7 +8,7 @@
     <title>Contract Analysis Assistant | Samy Benhoussa</title>
     <link rel="stylesheet" href="../style.css">
     <link rel="stylesheet" href="../assets/project-auth.css?v=1">
-    <link rel="stylesheet" href="contract-analyzer.css?v=2">
+    <link rel="stylesheet" href="contract-analyzer.css?v=3">
 </head>
 
 <body>
@@ -46,10 +46,6 @@
                 <div class="lx-header-top">
                     <p class="kicker">Projects / Legal AI</p>
                     <div class="lx-header-controls">
-                        <span class="lx-status-pill lx-status-pill--checking" id="apiStatusPill" title="FastAPI Backend Status">
-                            <span class="lx-status-dot"></span>
-                            <span id="apiStatusText" data-lx-i18n="apiChecking">Connecting…</span>
-                        </span>
                         <div class="lx-lang-toggle" role="group" aria-label="Interface language">
                             <button type="button" class="lx-lang-btn is-active" data-lang-option="en" aria-pressed="true">EN</button>
                             <span class="lx-lang-sep" aria-hidden="true">/</span>
@@ -59,71 +55,15 @@
                 </div>
                 <h1 data-lx-i18n="appTitle">Contract Analysis Assistant</h1>
                 <p class="lead" data-lx-i18n="appSubtitle">
-                    Upload a contract (PDF, DOCX, TXT, MD) to run a one-click legal compliance audit or ask clause-by-clause questions grounded in live official legal sources.
+                    Upload a contract (PDF, DOCX, TXT, MD) and ask clause-by-clause questions grounded in live official legal sources.
                 </p>
                 <p class="lx-provider-meta" id="providerMetaBar" hidden>
                     <span id="providerMetaText"></span>
                 </p>
             </header>
 
-            <!-- Session & Document Control Card -->
-            <section class="section lx-control-card" aria-label="Session and contract controls">
-                <!-- Session Row -->
-                <div class="lx-session-bar">
-                    <div class="lx-field lx-field--grow">
-                        <label for="sessionSelect" data-lx-i18n="activeSessionLabel">Active Session</label>
-                        <select id="sessionSelect" class="lx-input lx-input--sm">
-                            <option value="" data-lx-i18n="noSessionOption">No session yet — create one below</option>
-                        </select>
-                    </div>
-                    <button type="button" class="lx-btn lx-btn--secondary lx-btn--sm" id="toggleNewSessionBtn" data-lx-i18n="newSessionBtn">
-                        + New Session
-                    </button>
-                    <button type="button" class="lx-btn lx-btn--danger lx-btn--sm" id="deleteSessionBtn" hidden data-lx-i18n="deleteSessionBtn">
-                        Delete
-                    </button>
-                </div>
-
-                <!-- Create Session Form -->
-                <div class="lx-new-session-panel" id="newSessionPanel">
-                    <div class="lx-grid-3">
-                        <div class="lx-field">
-                            <label for="newSessionTitle" data-lx-i18n="sessionTitleLabel">Session Title</label>
-                            <input id="newSessionTitle" type="text" class="lx-input lx-input--sm" placeholder="Employment Contract Review" data-lx-placeholder="sessionTitlePlaceholder" />
-                        </div>
-                        <div class="lx-field">
-                            <label for="jurisdictionSelect" data-lx-i18n="jurisdictionLabel">Jurisdiction</label>
-                            <select id="jurisdictionSelect" class="lx-input lx-input--sm">
-                                <option value="France">France</option>
-                                <option value="Union européenne">European Union</option>
-                                <option value="Belgique">Belgium</option>
-                                <option value="Suisse">Switzerland</option>
-                                <option value="Canada / Québec">Canada / Québec</option>
-                                <option value="Royaume-Uni">United Kingdom</option>
-                                <option value="États-Unis">United States</option>
-                            </select>
-                        </div>
-                        <div class="lx-field">
-                            <label for="contractTypeSelect" data-lx-i18n="contractTypeLabel">Contract Type</label>
-                            <select id="contractTypeSelect" class="lx-input lx-input--sm">
-                                <option value="Contrat de travail">Employment Contract</option>
-                                <option value="Contrat commercial">Commercial Agreement</option>
-                                <option value="Bail">Lease Agreement</option>
-                                <option value="CGV / CGU">Terms of Service / Sale</option>
-                                <option value="NDA / Confidentialité">NDA / Confidentiality</option>
-                                <option value="Pacte d'associés">Shareholders' Agreement</option>
-                                <option value="Prestation de services">Services Agreement</option>
-                                <option value="Contrat général">General Contract</option>
-                            </select>
-                        </div>
-                    </div>
-                    <div class="lx-inline-actions">
-                        <button type="button" class="lx-btn lx-btn--primary lx-btn--sm" id="createSessionBtn" data-lx-i18n="createSessionBtn">
-                            Create Session
-                        </button>
-                    </div>
-                </div>
-
+            <!-- Document Upload & Settings Card -->
+            <section class="section lx-control-card" aria-label="Contract upload and settings">
                 <!-- Contract Upload Dropzone -->
                 <div class="lx-upload-zone" id="uploadDropzone">
                     <input type="file" id="contractFileInput" accept=".pdf,.docx,.txt,.md" hidden />
@@ -138,23 +78,6 @@
 
                 <!-- Uploaded Contracts List -->
                 <div class="lx-contracts-list" id="contractsList" hidden></div>
-
-                <!-- 1-Click Full Audit Row -->
-                <div class="lx-audit-row">
-                    <div class="lx-field lx-field--grow">
-                        <label for="auditFocusInput" data-lx-i18n="auditFocusLabel">1-Click Audit Focus (optional)</label>
-                        <input
-                            id="auditFocusInput"
-                            type="text"
-                            class="lx-input lx-input--sm"
-                            data-lx-placeholder="auditFocusPlaceholder"
-                            placeholder="e.g. non-compete clause, liability cap, IP ownership, termination notice..."
-                        />
-                    </div>
-                    <button type="button" class="lx-btn lx-btn--primary" id="runAuditBtn" disabled>
-                        <span data-lx-i18n="runAuditBtn">1-Click Legal Audit</span>
-                    </button>
-                </div>
 
                 <!-- Advanced Orchestration & API Settings -->
                 <details class="lx-details" id="advancedDetails">
@@ -236,8 +159,8 @@
             <section class="section lx-chat-card" aria-label="Legal chat workspace">
                 <div class="lx-chat-header">
                     <div>
-                        <h2 class="lx-chat-title" id="chatSessionTitle" data-lx-i18n="chatHeading">Contract Q&amp;A &amp; Audit Thread</h2>
-                        <p class="lx-chat-sub" id="chatSessionMeta" data-lx-i18n="chatSubEmpty">Upload a document or ask any legal question to start.</p>
+                        <h2 class="lx-chat-title" id="chatSessionTitle" data-lx-i18n="chatHeading">Contract Q&amp;A</h2>
+                        <p class="lx-chat-sub" id="chatSessionMeta" data-lx-i18n="chatSubEmpty">Upload a contract above, then ask any question about its clauses.</p>
                     </div>
                 </div>
 
@@ -289,7 +212,7 @@
                     <article class="entry-row">
                         <div class="entry-gutter">03</div>
                         <div class="entry-body">
-                            <h3 data-lx-i18n="step3Title">Zero-Invention Audit &amp; Verified Citations</h3>
+                            <h3 data-lx-i18n="step3Title">Zero-Invention Analysis &amp; Verified Citations</h3>
                             <p class="entry-desc" data-lx-i18n="step3Desc">
                                 Separates contractual wording, verified law and case law, concrete risks, and redline proposals, attaching every verified official URL and search query directly below each response.
                             </p>
@@ -308,7 +231,7 @@
     <div class="lx-toast" id="toast" role="status" aria-live="polite" hidden></div>
 
     <script src="../assets/project-auth.js?v=2"></script>
-    <script src="contract-analyzer.js?v=6"></script>
+    <script src="contract-analyzer.js?v=7"></script>
 </body>
 
 </html>

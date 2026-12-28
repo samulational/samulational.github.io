@@ -8,29 +8,17 @@
   const SESSION_KEY_STORAGE = "ca-x-api-key";
   const LANG_STORAGE_KEY = "ca-lang";
 
+  const DEFAULT_JURISDICTION = "France";
+  const DEFAULT_CONTRACT_TYPE = "Contrat général";
+
   const I18N = {
     en: {
-      apiChecking: "Connecting…",
-      apiOnline: "Backend online",
-      apiOffline: "Backend sleeping / offline",
       appTitle: "Contract Analysis Assistant",
       appSubtitle:
-        "Upload a contract (PDF, DOCX, TXT, MD) to run a one-click legal compliance audit or ask clause-by-clause questions grounded in live official legal sources.",
-      activeSessionLabel: "Active Session",
-      noSessionOption: "No session yet — create one below",
-      newSessionBtn: "+ New Session",
-      deleteSessionBtn: "Delete",
-      sessionTitleLabel: "Session Title",
-      sessionTitlePlaceholder: "Employment Contract Review",
-      jurisdictionLabel: "Jurisdiction",
-      contractTypeLabel: "Contract Type",
-      createSessionBtn: "Create Session",
+        "Upload a contract (PDF, DOCX, TXT, MD) and ask clause-by-clause questions grounded in live official legal sources.",
       uploadTitle: "Attach contract documents",
       uploadHint: "Drop a legal contract (.pdf, .docx, .txt, or .md, max 15 MB) — non-contract files are automatically rejected.",
       browseFileBtn: "Upload File",
-      auditFocusLabel: "1-Click Audit Focus (optional)",
-      auditFocusPlaceholder: "e.g. non-compete clause, liability cap, IP ownership, termination notice...",
-      runAuditBtn: "1-Click Legal Audit",
       advancedSettings: "Orchestration & API Settings",
       modeLabel: "Orchestration Mode",
       modeAuto: "Auto (Gemini research + Groq synthesis)",
@@ -41,8 +29,10 @@
       apiKeyLabel: "Optional X-API-Key",
       apiKeyPlaceholder: "Not needed if APP_API_KEY is unset",
       testConn: "Test Connection",
-      chatHeading: "Contract Q&A & Audit Thread",
-      chatSubEmpty: "Upload a document or ask any legal question to start.",
+      chatHeading: "Contract Q&A",
+      chatSubEmpty: "Upload a contract above, then ask any question about its clauses.",
+      chatSubLoadedOne: "1 document loaded · Ask any question below.",
+      chatSubLoadedMany: "{n} documents loaded · Ask any question below.",
       chatPlaceholder: "Ask a question about a clause, obligation, or legal compliance point...",
       sendBtn: "Send",
       disclaimer:
@@ -54,7 +44,7 @@
       step2Title: "Dual-LLM Orchestration & Live Legal Grounding",
       step2Desc:
         "In Auto mode, Gemini (1M context) reads the full contract and queries official legal portals via Google Search Grounding, then Groq synthesizes an actionable brief with automatic TPM guardrails and resilient fallback.",
-      step3Title: "Zero-Invention Audit & Verified Citations",
+      step3Title: "Zero-Invention Analysis & Verified Citations",
       step3Desc:
         "Separates contractual wording, verified law and case law, concrete risks, and redline proposals, attaching every verified official URL and search query directly below each response.",
       sourcesLabel: "Verified Legal Sources",
@@ -63,38 +53,19 @@
       assistantLabel: "Contract Analysis Assistant",
       uploadingStage: "Validating & indexing contract…",
       uploadingMsg: "Checking that the document is a legal contract, extracting text, and indexing clauses for BM25 retrieval.",
-      auditingStage: "Running 1-click legal audit…",
-      auditingMsg: "Reviewing all clauses and checking official legal sources in real time (Render free instances may take ~30s on cold start).",
       chatStage: "Analyzing legal question…",
       chatMsg: "Grounding answer against uploaded contracts and official legal portals.",
-      toastSessionCreated: "Session created.",
-      toastSessionDeleted: "Session deleted.",
       toastUploaded: "Contract uploaded and indexed.",
       toastContractDeleted: "Contract removed.",
       toastConnOk: "Connected to Contract Analysis Assistant backend.",
     },
     fr: {
-      apiChecking: "Connexion…",
-      apiOnline: "Backend en ligne",
-      apiOffline: "Backend en veille / hors ligne",
       appTitle: "Contract Analysis Assistant",
       appSubtitle:
-        "Téléversez un contrat (PDF, DOCX, TXT, MD) pour lancer un audit juridique complet en 1 clic ou poser vos questions clause par clause avec recherche web officielle en temps réel.",
-      activeSessionLabel: "Session active",
-      noSessionOption: "Aucune session — créez-en une ci-dessous",
-      newSessionBtn: "+ Nouvelle session",
-      deleteSessionBtn: "Supprimer",
-      sessionTitleLabel: "Titre de la session",
-      sessionTitlePlaceholder: "Revue contrat de travail CDI",
-      jurisdictionLabel: "Juridiction",
-      contractTypeLabel: "Type de contrat",
-      createSessionBtn: "Créer la session",
+        "Téléversez un contrat (PDF, DOCX, TXT, MD) et posez vos questions clause par clause avec recherche web officielle en temps réel.",
       uploadTitle: "Joindre vos contrats",
       uploadHint: "Glissez un contrat juridique (.pdf, .docx, .txt ou .md, 15 Mo max) — les documents non contractuels sont automatiquement refusés.",
       browseFileBtn: "Téléverser un fichier",
-      auditFocusLabel: "Points d'attention de l'audit (optionnel)",
-      auditFocusPlaceholder: "ex. clause de non-concurrence, plafond de responsabilité, PI, préavis...",
-      runAuditBtn: "Audit juridique 1 clic",
       advancedSettings: "Orchestration & Paramètres API",
       modeLabel: "Mode d'orchestration",
       modeAuto: "Auto (recherche Gemini + synthèse Groq)",
@@ -105,8 +76,10 @@
       apiKeyLabel: "Clé X-API-Key (optionnelle)",
       apiKeyPlaceholder: "Inutile si APP_API_KEY est vide",
       testConn: "Tester la connexion",
-      chatHeading: "Fil d'analyse & Q&R juridique",
-      chatSubEmpty: "Téléversez un contrat ou posez directement une question juridique.",
+      chatHeading: "Questions & Réponses juridiques",
+      chatSubEmpty: "Téléversez un contrat ci-dessus, puis posez vos questions sur ses clauses.",
+      chatSubLoadedOne: "1 document chargé · Posez votre question ci-dessous.",
+      chatSubLoadedMany: "{n} documents chargés · Posez votre question ci-dessous.",
       chatPlaceholder: "Posez une question sur une clause, une obligation ou un point de conformité...",
       sendBtn: "Envoyer",
       disclaimer:
@@ -118,7 +91,7 @@
       step2Title: "Orchestration Dual-LLM & Recherche juridique temps réel",
       step2Desc:
         "En mode Auto, Gemini (contexte 1M) lit le contrat intégral et interroge les portails officiels via Google Search Grounding, puis Groq structure la réponse avec garde-fou TPM et fallback résilient.",
-      step3Title: "Audit anti-hallucination & Sources vérifiées",
+      step3Title: "Analyse anti-hallucination & Sources vérifiées",
       step3Desc:
         "Distingue ce qui est écrit dans le contrat, le droit vérifié, les risques concrets et les reformulations proposées, en affichant les URLs officielles et requêtes exécutées sous chaque réponse.",
       sourcesLabel: "Sources juridiques vérifiées",
@@ -127,12 +100,8 @@
       assistantLabel: "Contract Analysis Assistant",
       uploadingStage: "Vérification et indexation du contrat…",
       uploadingMsg: "Contrôle qu'il s'agit bien d'un contrat juridique, extraction du texte et indexation BM25.",
-      auditingStage: "Audit juridique complet en cours…",
-      auditingMsg: "Analyse de toutes les clauses et vérification sur les sources officielles (le réveil à froid Render peut prendre ~30 s).",
       chatStage: "Analyse juridique en cours…",
       chatMsg: "Vérification sur vos contrats et sur les sources juridiques officielles.",
-      toastSessionCreated: "Session créée.",
-      toastSessionDeleted: "Session supprimée.",
       toastUploaded: "Contrat téléversé et indexé.",
       toastContractDeleted: "Contrat supprimé.",
       toastConnOk: "Connecté au backend Contract Analysis Assistant.",
@@ -146,7 +115,6 @@
     lang: localStorage.getItem(LANG_STORAGE_KEY) === "fr" ? "fr" : "en",
     apiBase: (urlParams.get("api") || localStorage.getItem(STORAGE_API_KEY) || DEFAULT_API_BASE).replace(/\/+$/, ""),
     apiKey: sessionStorage.getItem(SESSION_KEY_STORAGE) || "",
-    sessions: [],
     activeSessionId: null,
     activeSession: null,
     busy: false,
@@ -155,24 +123,12 @@
   const $ = (id) => document.getElementById(id);
 
   const els = {
-    apiStatusPill: $("apiStatusPill"),
-    apiStatusText: $("apiStatusText"),
     providerMetaBar: $("providerMetaBar"),
     providerMetaText: $("providerMetaText"),
-    sessionSelect: $("sessionSelect"),
-    toggleNewSessionBtn: $("toggleNewSessionBtn"),
-    deleteSessionBtn: $("deleteSessionBtn"),
-    newSessionPanel: $("newSessionPanel"),
-    newSessionTitle: $("newSessionTitle"),
-    jurisdictionSelect: $("jurisdictionSelect"),
-    contractTypeSelect: $("contractTypeSelect"),
-    createSessionBtn: $("createSessionBtn"),
     uploadDropzone: $("uploadDropzone"),
     contractFileInput: $("contractFileInput"),
     browseFileBtn: $("browseFileBtn"),
     contractsList: $("contractsList"),
-    auditFocusInput: $("auditFocusInput"),
-    runAuditBtn: $("runAuditBtn"),
     modeSelect: $("modeSelect"),
     webSearchCheckbox: $("webSearchCheckbox"),
     apiUrlInput: $("apiUrlInput"),
@@ -228,14 +184,7 @@
       els.progressMsg.textContent = msgText;
     }
     els.sendChatBtn.disabled = busy;
-    els.createSessionBtn.disabled = busy;
     els.browseFileBtn.disabled = busy;
-    updateAuditButtonState();
-  }
-
-  function updateAuditButtonState() {
-    const hasContracts = Boolean(state.activeSession && state.activeSession.contracts && state.activeSession.contracts.length > 0);
-    els.runAuditBtn.disabled = state.busy || !hasContracts;
   }
 
   function applyI18n() {
@@ -253,7 +202,7 @@
       btn.classList.toggle("is-active", active);
       btn.setAttribute("aria-pressed", String(active));
     });
-    renderSessionHeader();
+    renderChatHeader();
     renderMessages();
   }
 
@@ -395,12 +344,8 @@
   }
 
   async function checkHealth(showFeedback = false) {
-    els.apiStatusPill.className = "lx-status-pill lx-status-pill--checking";
-    els.apiStatusText.textContent = t("apiChecking");
     try {
       const data = await apiFetch("/api/health");
-      els.apiStatusPill.className = "lx-status-pill lx-status-pill--online";
-      els.apiStatusText.textContent = t("apiOnline");
 
       const gem = data.providers && data.providers.gemini;
       const grq = data.providers && data.providers.groq;
@@ -417,8 +362,6 @@
       }
       return true;
     } catch (err) {
-      els.apiStatusPill.className = "lx-status-pill lx-status-pill--offline";
-      els.apiStatusText.textContent = t("apiOffline");
       els.providerMetaBar.hidden = true;
       if (showFeedback) {
         els.connFeedback.textContent = err.message;
@@ -428,73 +371,49 @@
   }
 
   // =========================================================================
-  // Sessions, Contracts & Messages Rendering
+  // Contracts & Messages Rendering
   // =========================================================================
-  async function loadSessions() {
-    try {
-      const list = await apiFetch("/api/sessions");
-      state.sessions = Array.isArray(list) ? list : [];
-      renderSessionDropdown();
-      if (state.activeSessionId && state.sessions.some((s) => s.id === state.activeSessionId)) {
-        await selectSession(state.activeSessionId);
-      } else if (state.sessions.length > 0 && !state.activeSessionId) {
-        await selectSession(state.sessions[0].id);
-      } else {
-        state.activeSessionId = null;
-        state.activeSession = null;
-        els.newSessionPanel.hidden = false;
-        renderSessionHeader();
-        renderContracts();
-        renderMessages();
-      }
-    } catch {
-      // Backend may be sleeping/offline; leave clean empty UI
-    }
+  async function ensureSession(titleHint = "") {
+    if (state.activeSessionId) return state.activeSessionId;
+    const title = titleHint || (state.lang === "fr" ? "Analyse de contrat" : "Contract Review");
+    const created = await apiFetch("/api/sessions", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        title,
+        jurisdiction: DEFAULT_JURISDICTION,
+        contract_type: DEFAULT_CONTRACT_TYPE,
+      }),
+    });
+    state.activeSessionId = created.id;
+    return created.id;
   }
 
-  function renderSessionDropdown() {
-    const sel = els.sessionSelect;
-    sel.innerHTML = "";
-    if (!state.sessions.length) {
-      const opt = document.createElement("option");
-      opt.value = "";
-      opt.textContent = t("noSessionOption");
-      sel.appendChild(opt);
-      els.deleteSessionBtn.hidden = true;
+  async function refreshActiveSession() {
+    if (!state.activeSessionId) {
+      state.activeSession = null;
+      renderChatHeader();
+      renderContracts();
+      renderMessages();
       return;
     }
-    state.sessions.forEach((s) => {
-      const opt = document.createElement("option");
-      opt.value = s.id;
-      opt.textContent = `${s.title} (${s.jurisdiction} · ${s.contract_count} doc)`;
-      if (s.id === state.activeSessionId) opt.selected = true;
-      sel.appendChild(opt);
-    });
-    els.deleteSessionBtn.hidden = !state.activeSessionId;
-  }
-
-  async function selectSession(sessionId) {
-    if (!sessionId) return;
-    state.activeSessionId = sessionId;
-    const detail = await apiFetch(`/api/sessions/${sessionId}`);
+    const detail = await apiFetch(`/api/sessions/${state.activeSessionId}`);
     state.activeSession = detail;
-    els.newSessionPanel.hidden = true;
-    renderSessionDropdown();
-    renderSessionHeader();
+    renderChatHeader();
     renderContracts();
     renderMessages();
-    updateAuditButtonState();
   }
 
-  function renderSessionHeader() {
-    if (!state.activeSession) {
-      els.chatSessionTitle.textContent = t("chatHeading");
+  function renderChatHeader() {
+    els.chatSessionTitle.textContent = t("chatHeading");
+    const count = (state.activeSession && state.activeSession.contracts && state.activeSession.contracts.length) || 0;
+    if (count === 0) {
       els.chatSessionMeta.textContent = t("chatSubEmpty");
-      return;
+    } else if (count === 1) {
+      els.chatSessionMeta.textContent = t("chatSubLoadedOne");
+    } else {
+      els.chatSessionMeta.textContent = t("chatSubLoadedMany").replace("{n}", String(count));
     }
-    const s = state.activeSession;
-    els.chatSessionTitle.textContent = s.title;
-    els.chatSessionMeta.textContent = `${s.jurisdiction} · ${s.contract_type} · ${s.contracts.length} doc(s)`;
   }
 
   function renderContracts() {
@@ -518,7 +437,6 @@
       pill.appendChild(del);
       els.contractsList.appendChild(pill);
     });
-    updateAuditButtonState();
   }
 
   function renderMessages() {
@@ -600,59 +518,19 @@
   // =========================================================================
   // Actions
   // =========================================================================
-  async function createSession() {
-    showError("");
-    const title = els.newSessionTitle.value.trim() || (state.lang === "fr" ? "Analyse de contrat" : "Contract Review");
-    const jurisdiction = els.jurisdictionSelect.value;
-    const contract_type = els.contractTypeSelect.value;
-    try {
-      const created = await apiFetch("/api/sessions", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ title, jurisdiction, contract_type }),
-      });
-      els.newSessionTitle.value = "";
-      await loadSessions();
-      await selectSession(created.id);
-      showToast(t("toastSessionCreated"));
-      return created.id;
-    } catch (err) {
-      showError(err.message);
-      return null;
-    }
-  }
-
-  async function deleteActiveSession() {
-    if (!state.activeSessionId) return;
-    showError("");
-    try {
-      await apiFetch(`/api/sessions/${state.activeSessionId}`, { method: "DELETE" });
-      state.activeSessionId = null;
-      state.activeSession = null;
-      await loadSessions();
-      showToast(t("toastSessionDeleted"));
-    } catch (err) {
-      showError(err.message);
-    }
-  }
-
   async function uploadFile(file) {
-    if (!file) return;
+    if (!file || state.busy) return;
     showError("");
-    let sessionId = state.activeSessionId;
-    if (!sessionId) {
-      sessionId = await createSession();
-      if (!sessionId) return;
-    }
     setBusy(true, t("uploadingStage"), t("uploadingMsg"));
     try {
+      const sessionId = await ensureSession(file.name);
       const form = new FormData();
       form.append("file", file);
       await apiFetch(`/api/sessions/${sessionId}/contracts`, {
         method: "POST",
         body: form,
       });
-      await selectSession(sessionId);
+      await refreshActiveSession();
       showToast(t("toastUploaded"));
     } catch (err) {
       showError(err.message);
@@ -669,32 +547,10 @@
       await apiFetch(`/api/sessions/${state.activeSessionId}/contracts/${contractId}`, {
         method: "DELETE",
       });
-      await selectSession(state.activeSessionId);
+      await refreshActiveSession();
       showToast(t("toastContractDeleted"));
     } catch (err) {
       showError(err.message);
-    }
-  }
-
-  async function runAudit() {
-    if (!state.activeSessionId || state.busy) return;
-    showError("");
-    setBusy(true, t("auditingStage"), t("auditingMsg"));
-    try {
-      await apiFetch(`/api/sessions/${state.activeSessionId}/analyze`, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          mode: els.modeSelect.value,
-          use_web_search: els.webSearchCheckbox.checked,
-          focus: els.auditFocusInput.value.trim(),
-        }),
-      });
-      await selectSession(state.activeSessionId);
-    } catch (err) {
-      showError(err.message);
-    } finally {
-      setBusy(false);
     }
   }
 
@@ -712,13 +568,13 @@
           message,
           mode: els.modeSelect.value,
           use_web_search: els.webSearchCheckbox.checked,
-          jurisdiction: els.jurisdictionSelect.value,
-          contract_type: els.contractTypeSelect.value,
+          jurisdiction: DEFAULT_JURISDICTION,
+          contract_type: DEFAULT_CONTRACT_TYPE,
         }),
       });
       els.chatInput.value = "";
       state.activeSessionId = resp.session_id;
-      await loadSessions();
+      await refreshActiveSession();
     } catch (err) {
       showError(err.message);
     } finally {
@@ -738,17 +594,6 @@
       localStorage.setItem(LANG_STORAGE_KEY, state.lang);
       applyI18n();
     });
-  });
-
-  els.toggleNewSessionBtn.addEventListener("click", () => {
-    els.newSessionPanel.hidden = !els.newSessionPanel.hidden;
-  });
-
-  els.createSessionBtn.addEventListener("click", createSession);
-  els.deleteSessionBtn.addEventListener("click", deleteActiveSession);
-
-  els.sessionSelect.addEventListener("change", () => {
-    if (els.sessionSelect.value) selectSession(els.sessionSelect.value);
   });
 
   els.browseFileBtn.addEventListener("click", () => els.contractFileInput.click());
@@ -774,8 +619,6 @@
     const file = e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0];
     if (file) uploadFile(file);
   });
-
-  els.runAuditBtn.addEventListener("click", runAudit);
 
   els.chatForm.addEventListener("submit", (e) => {
     e.preventDefault();
@@ -814,10 +657,7 @@
       localStorage.setItem(STORAGE_API_KEY, cleaned);
     }
     state.apiKey = els.apiKeyInput.value.trim();
-    const ok = await checkHealth(true);
-    if (ok && (!window.ProjectAuth || window.ProjectAuth.isAuthenticated())) {
-      await loadSessions();
-    }
+    await checkHealth(true);
   });
 
   // Init
@@ -830,13 +670,6 @@
       projectName: "Contract Analysis Assistant",
       langStorageKey: LANG_STORAGE_KEY,
       headerControlsSelector: ".lx-header-controls",
-      onAuthenticated: () => {
-        loadSessions();
-      },
-    });
-  } else {
-    checkHealth(false).then((ok) => {
-      if (ok) loadSessions();
     });
   }
 })();

@@ -45,56 +45,6 @@
     gap: 12px;
 }
 
-.lx-status-pill {
-    display: inline-flex;
-    align-items: center;
-    gap: 6px;
-    font-family: var(--mono);
-    font-size: 0.72rem;
-    color: var(--ink-muted);
-    padding: 3px 9px;
-    border: 1px solid var(--line);
-    border-radius: 999px;
-    background: var(--surface);
-}
-
-.lx-status-dot {
-    width: 6px;
-    height: 6px;
-    border-radius: 50%;
-    background: var(--ink-faint);
-}
-
-.lx-status-pill--checking .lx-status-dot {
-    background: var(--lx-amber);
-    animation: lxPulse 1.4s infinite ease-in-out;
-}
-
-.lx-status-pill--online {
-    border-color: var(--lx-accent-border);
-    background: var(--lx-accent-soft);
-    color: var(--accent);
-}
-
-.lx-status-pill--online .lx-status-dot {
-    background: var(--accent);
-}
-
-.lx-status-pill--offline {
-    border-color: var(--lx-amber-border);
-    background: var(--lx-amber-soft);
-    color: var(--lx-amber);
-}
-
-.lx-status-pill--offline .lx-status-dot {
-    background: var(--lx-amber);
-}
-
-@keyframes lxPulse {
-    0%, 100% { opacity: 0.35; }
-    50% { opacity: 1; }
-}
-
 .lx-lang-toggle {
     display: inline-flex;
     align-items: center;
@@ -153,38 +103,10 @@
     margin-top: 22px;
 }
 
-.lx-session-bar,
-.lx-audit-row {
-    display: flex;
-    align-items: flex-end;
-    gap: 10px;
-    flex-wrap: wrap;
-}
-
-.lx-new-session-panel {
-    background: var(--bg);
-    border: 1px solid var(--line);
-    border-radius: 6px;
-    padding: 14px;
-    display: flex;
-    flex-direction: column;
-    gap: 10px;
-}
-
-.lx-new-session-panel[hidden] {
-    display: none;
-}
-
 .lx-grid-2 {
     display: grid;
     grid-template-columns: 1fr 1fr;
     gap: 12px;
-}
-
-.lx-grid-3 {
-    display: grid;
-    grid-template-columns: 1.2fr 1fr 1fr;
-    gap: 10px;
 }
 
 .lx-field {
@@ -192,11 +114,6 @@
     flex-direction: column;
     gap: 5px;
     min-width: 0;
-}
-
-.lx-field--grow {
-    flex: 1;
-    min-width: 220px;
 }
 
 .lx-field--checkbox-wrap {
@@ -271,12 +188,6 @@
     height: 15px;
 }
 
-.lx-inline-actions {
-    display: flex;
-    justify-content: flex-end;
-    gap: 8px;
-}
-
 /* ---------------- Buttons ---------------- */
 
 .lx-btn {
@@ -324,16 +235,6 @@
 
 .lx-btn--secondary:hover:not(:disabled) {
     border-color: var(--ink-muted);
-}
-
-.lx-btn--danger {
-    background: var(--lx-red-soft);
-    color: var(--lx-red);
-    border-color: var(--lx-red-border);
-}
-
-.lx-btn--danger:hover:not(:disabled) {
-    border-color: var(--lx-red);
 }
 
 /* ---------------- Upload Zone & Contracts ---------------- */
@@ -740,8 +641,7 @@
 /* ---------------- Responsive ---------------- */
 
 @media (max-width: 900px) {
-    .lx-grid-2,
-    .lx-grid-3 {
+    .lx-grid-2 {
         grid-template-columns: 1fr;
     }
 

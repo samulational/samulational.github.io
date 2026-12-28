@@ -66,9 +66,6 @@
       appTitle: "Job Offer Matcher",
       appSubtitle:
         "Upload your .txt experience catalog and .tex base CV, paste a job offer URL, and generate a strictly grounded tailored CV via hybrid RAG.",
-      apiChecking: "Connecting…",
-      apiOnline: "API Ready",
-      apiOffline: "Waking / Offline",
       apiUrlLabel: "Backend URL",
       apiKeyLabel: "Optional x-api-key",
       apiKeyPlaceholder: "Not needed in public mode",
@@ -153,9 +150,6 @@
       appTitle: "Job Offer Matcher",
       appSubtitle:
         "Téléversez votre catalogue d'expériences (.txt) et votre CV de base (.tex), collez l'URL d'une offre d'emploi et générez un CV adapté sans hallucination par RAG hybride.",
-      apiChecking: "Connexion…",
-      apiOnline: "API Prête",
-      apiOffline: "Réveil / Hors ligne",
       apiUrlLabel: "URL du backend",
       apiKeyLabel: "Clé x-api-key (optionnelle)",
       apiKeyPlaceholder: "Non requise en mode public",
@@ -609,14 +603,10 @@
   });
 
   async function checkApiHealth(showFeedback = false) {
-    const pill = document.getElementById("apiStatusPill");
-    const statusText = document.getElementById("apiStatusText");
     const feedback = document.getElementById("connFeedback");
     const catalogBar = document.getElementById("catalogBar");
     const catalogBarText = document.getElementById("catalogBarText");
 
-    pill.className = "jm-status-pill jm-status-pill--checking";
-    statusText.textContent = t("apiChecking");
     if (showFeedback) feedback.textContent = "Testing…";
 
     try {
@@ -627,8 +617,6 @@
       if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
       const data = await resp.json();
 
-      pill.className = "jm-status-pill jm-status-pill--online";
-      statusText.textContent = t("apiOnline");
       catalogBar.hidden = false;
       const modelCount = (data.llm_models || []).length || 1;
       catalogBarText.textContent = `Stateless upload mode · ${
@@ -639,8 +627,6 @@
         feedback.textContent = "Health OK (stateless upload mode).";
       }
     } catch (err) {
-      pill.className = "jm-status-pill jm-status-pill--offline";
-      statusText.textContent = t("apiOffline");
       if (showFeedback) {
         feedback.textContent = `Unreachable (${err.name === "AbortError" ? "cold start timeout" : "network"}).`;
       }
