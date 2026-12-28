@@ -24,7 +24,6 @@
     networkError: "Unable to reach the authentication server. Please try again.",
     backToProjects: "← Back to Projects",
     scopeNote: "Project-specific access · Required each visit",
-    signOut: "Sign out",
     togglePw: "Show or hide password",
   };
 
@@ -37,7 +36,6 @@
   let configuredAuthBase = "";
   let configuredGetApiBase = () => "";
   let configuredProjectName = "Project";
-  let configuredHeaderControlsSelector = "";
   let onAuthCallbacks = [];
   let isAuthenticated = false;
   let activeToken = "";
@@ -130,7 +128,6 @@
       if (domRefs) {
         document.body.classList.add("pa-auth-locked");
         domRefs.backdrop.hidden = false;
-        if (domRefs.userChip) domRefs.userChip.hidden = true;
       }
     });
 
@@ -158,7 +155,6 @@
     domRefs.backLink.textContent = t("backToProjects");
     domRefs.scopeNote.textContent = t("scopeNote");
     domRefs.eyeBtn.setAttribute("aria-label", t("togglePw"));
-    if (domRefs.logoutBtn) domRefs.logoutBtn.textContent = t("signOut");
 
     if (!domRefs.errorBox.hidden) {
       domRefs.errorBox.textContent = lastErrorKey ? t(lastErrorKey) : (lastErrorCustom || "");
@@ -183,7 +179,6 @@
     if (!domRefs) return;
     document.body.classList.add("pa-auth-locked");
     domRefs.backdrop.hidden = false;
-    if (domRefs.userChip) domRefs.userChip.hidden = true;
     showError(errorKey);
     updateModalTranslations();
     setTimeout(() => {
@@ -191,15 +186,11 @@
     }, 30);
   }
 
-  function hideAuthOverlay(userId) {
+  function hideAuthOverlay() {
     if (!domRefs) return;
     document.body.classList.remove("pa-auth-locked");
     domRefs.backdrop.hidden = true;
     showError(null);
-    if (domRefs.userChip && domRefs.userIdSpan) {
-      domRefs.userIdSpan.textContent = userId;
-      domRefs.userChip.hidden = false;
-    }
   }
 
   function mountAuthDom() {
@@ -290,31 +281,6 @@
     `;
     document.body.appendChild(backdrop);
 
-    let userChip = null;
-    let userIdSpan = null;
-    let logoutBtn = null;
-    const controlsHost = configuredHeaderControlsSelector
-      ? document.querySelector(configuredHeaderControlsSelector)
-      : null;
-    if (controlsHost) {
-      userChip = document.createElement("div");
-      userChip.className = "pa-user-chip";
-      userChip.hidden = true;
-      userChip.innerHTML = `
-        <span class="pa-user-chip__dot" aria-hidden="true"></span>
-        <span class="pa-user-chip__id"></span>
-        <button type="button" class="pa-user-chip__logout"></button>
-      `;
-      userIdSpan = userChip.querySelector(".pa-user-chip__id");
-      logoutBtn = userChip.querySelector(".pa-user-chip__logout");
-      controlsHost.prepend(userChip);
-      logoutBtn.addEventListener("click", () => {
-        clearMemorySession();
-        clearInputs();
-        showAuthOverlay(null);
-      });
-    }
-
     domRefs = {
       backdrop,
       eyebrow: backdrop.querySelector("#paAuthEyebrow"),
@@ -330,9 +296,6 @@
       submitBtn: backdrop.querySelector("#paAuthSubmit"),
       backLink: backdrop.querySelector("#paAuthBack"),
       scopeNote: backdrop.querySelector("#paAuthScopeNote"),
-      userChip,
-      userIdSpan,
-      logoutBtn,
     };
 
     if (!supportsTextSecurity) {
@@ -418,7 +381,7 @@
       activeUserId = data.user_id || id;
       isAuthenticated = Boolean(activeToken);
       clearInputs();
-      hideAuthOverlay(activeUserId);
+      hideAuthOverlay();
       fireAuthenticatedCallbacks(activeUserId);
     } catch {
       showError("networkError");
@@ -435,7 +398,6 @@
       getApiBase,
       projectName,
       langStorageKey,
-      headerControlsSelector,
       onAuthenticated,
     } = {}) {
       configuredAuthBase = String(authBase || "").replace(/\/+$/, "");
@@ -444,7 +406,6 @@
           ? getApiBase
           : () => String(apiBase || "").replace(/\/+$/, "");
       configuredProjectName = projectName || "Project";
-      configuredHeaderControlsSelector = headerControlsSelector || "";
       if (typeof onAuthenticated === "function") {
         onAuthCallbacks.push(onAuthenticated);
       }

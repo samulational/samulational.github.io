@@ -1290,7 +1290,6 @@
       getApiBase,
       projectName: "Job Offer Matcher",
       langStorageKey: LANG_STORAGE_KEY,
-      headerControlsSelector: ".jm-header-controls",
     });
   }
 })();

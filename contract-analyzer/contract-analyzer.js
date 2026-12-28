@@ -669,7 +669,6 @@
       getApiBase: () => state.apiBase,
       projectName: "Contract Analysis Assistant",
       langStorageKey: LANG_STORAGE_KEY,
-      headerControlsSelector: ".lx-header-controls",
     });
   }
 })();
