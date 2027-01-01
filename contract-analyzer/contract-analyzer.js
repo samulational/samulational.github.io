@@ -600,7 +600,7 @@
   applyI18n();
   if (window.ProjectAuth) {
     window.ProjectAuth.init({
-      authBase: "https://dratesammy--contract-analyzer-auth-api.us-east.modal.run",
+      authBase: API_BASE,
       getApiBase: () => API_BASE,
       projectName: "Contract Analysis Assistant",
       langStorageKey: LANG_STORAGE_KEY,

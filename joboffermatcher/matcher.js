@@ -1225,7 +1225,7 @@
   applyLanguage(currentLang);
   if (window.ProjectAuth) {
     window.ProjectAuth.init({
-      authBase: "https://dratesammy--joboffermatcher-auth-api.us-east.modal.run",
+      authBase: API_BASE,
       getApiBase,
       projectName: "Job Offer Matcher",
       langStorageKey: LANG_STORAGE_KEY,
