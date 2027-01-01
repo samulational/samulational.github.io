@@ -2,7 +2,7 @@
   // =========================================================================
   // Configuration
   // =========================================================================
-  const DEFAULT_API_BASE = "https://dratesammy--irrigation-advisor-api.us-east.modal.run";
+  const DEFAULT_API_BASE = "https://crop-irrigation-api.onrender.com";
   const LANG_STORAGE_KEY = "ci-lang";
   const urlParams = new URLSearchParams(window.location.search);
   const API_BASE = (urlParams.get("api") || DEFAULT_API_BASE).replace(/\/+$/, "");
